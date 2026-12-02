@@ -1,5 +1,9 @@
-import { generateKeyPairSync } from "node:crypto";
+import { generateKeyPairSync, randomBytes } from "node:crypto";
+import { asc, eq } from "drizzle-orm";
 import { exportJWK, importPKCS8, importSPKI, jwtVerify, SignJWT, type JWK } from "jose";
+import { db } from "@/db";
+import { signingKeys } from "@/db/schema";
+import { decryptValue, encryptValue } from "./crypto";
 import { getJwtKeyConfig } from "./env";
 
 type KeyPair = {
@@ -13,47 +17,77 @@ const globalForKeys = globalThis as unknown as {
   cgaKeyPairPromise?: Promise<KeyPair>;
 };
 
-async function loadKeyPair(): Promise<KeyPair> {
-  const { kid, privateKeyPem, publicKeyPem } = getJwtKeyConfig();
+async function buildKeyPair(kid: string, privatePem: string, publicPem: string): Promise<KeyPair> {
+  const privateKey = await importPKCS8(privatePem, "RS256");
+  const publicKey = await importSPKI(publicPem, "RS256");
+  const jwk = await exportJWK(publicKey);
+  return {
+    kid,
+    privateKey,
+    publicKey,
+    publicJwk: { ...jwk, kid, use: "sig", alg: "RS256" },
+  };
+}
 
-  if (privateKeyPem && publicKeyPem) {
-    const privateKey = await importPKCS8(privateKeyPem, "RS256");
-    const publicKey = await importSPKI(publicKeyPem, "RS256");
-    const jwk = await exportJWK(publicKey);
-    return {
-      kid,
-      privateKey,
-      publicKey,
-      publicJwk: { ...jwk, kid, use: "sig", alg: "RS256" },
-    };
+async function loadOrCreateDatabaseKeyPair(): Promise<KeyPair> {
+  const existingRows = await db
+    .select()
+    .from(signingKeys)
+    .where(eq(signingKeys.isActive, true))
+    .orderBy(asc(signingKeys.createdAt))
+    .limit(1);
+
+  const existing = existingRows[0];
+  if (existing) {
+    const privatePem = decryptValue(existing.privateKeyEnc);
+    if (privatePem) {
+      return buildKeyPair(existing.kid, privatePem, existing.publicKeyPem);
+    }
+    console.warn(
+      `[jwt] Existing signing key "${existing.kid}" could not be decrypted with SESSION_SECRET; generating replacement.`,
+    );
+    await db
+      .update(signingKeys)
+      .set({ isActive: false })
+      .where(eq(signingKeys.id, existing.id));
   }
 
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("JWT_PRIVATE_KEY and JWT_PUBLIC_KEY must be set in production");
-  }
-
-  console.warn(
-    "[jwt] JWT_PRIVATE_KEY/JWT_PUBLIC_KEY not set — generating ephemeral dev RS256 keypair.",
-  );
   const generated = generateKeyPairSync("rsa", {
     modulusLength: 2048,
     publicKeyEncoding: { type: "spki", format: "pem" },
     privateKeyEncoding: { type: "pkcs8", format: "pem" },
   });
-  const privateKey = await importPKCS8(generated.privateKey, "RS256");
-  const publicKey = await importSPKI(generated.publicKey, "RS256");
-  const jwk = await exportJWK(publicKey);
-  return {
-    kid: "dev-ephemeral-1",
-    privateKey,
-    publicKey,
-    publicJwk: { ...jwk, kid: "dev-ephemeral-1", use: "sig", alg: "RS256" },
-  };
+
+  const kid = `sentra-${randomBytes(6).toString("hex")}`;
+  await db
+    .insert(signingKeys)
+    .values({
+      kid,
+      privateKeyEnc: encryptValue(generated.privateKey),
+      publicKeyPem: generated.publicKey,
+      isActive: true,
+    })
+    .onConflictDoNothing();
+
+  return buildKeyPair(kid, generated.privateKey, generated.publicKey);
+}
+
+async function loadKeyPair(): Promise<KeyPair> {
+  const { kid, privateKeyPem, publicKeyPem } = getJwtKeyConfig();
+
+  if (privateKeyPem && publicKeyPem) {
+    return buildKeyPair(kid, privateKeyPem, publicKeyPem);
+  }
+
+  return loadOrCreateDatabaseKeyPair();
 }
 
 async function getKeyPair(): Promise<KeyPair> {
   if (!globalForKeys.cgaKeyPairPromise) {
-    globalForKeys.cgaKeyPairPromise = loadKeyPair();
+    globalForKeys.cgaKeyPairPromise = loadKeyPair().catch((err) => {
+      globalForKeys.cgaKeyPairPromise = undefined;
+      throw err;
+    });
   }
   return globalForKeys.cgaKeyPairPromise;
 }

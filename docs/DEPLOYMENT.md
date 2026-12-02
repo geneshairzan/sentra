@@ -14,10 +14,7 @@
    cd app
    cp .env.example .env
    ```
-2. Generate RS256 JWT signing keys and copy the output into `app/.env`:
-   ```bash
-   npm run keys:generate
-   ```
+2. Configure `SESSION_SECRET` (any 32+ char random string). RS256 JWT signing keys are **auto-generated and persisted in PostgreSQL** on first use (no manual key generation or init container required).
 3. Configure Google OAuth (either in **Admin → Settings** once running, or via `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in `app/.env`):
    - Authorized redirect URI: `http://localhost:3000/api/auth/google/callback`
 4. Start PostgreSQL and run migrations:
@@ -50,5 +47,5 @@
    - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` — optional env fallback (can instead be configured and encrypted in PostgreSQL via **Admin → Settings**)
    - `ADMIN_EMAILS` — comma-separated admin email(s) bootstrapped on first Google sign-in
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `REQUIRE_EMAIL_VERIFICATION` — SMTP settings for signup email verification
-   - `JWT_PRIVATE_KEY` & `JWT_PUBLIC_KEY` (and optional `JWT_KEY_ID`) — generated via `npm run keys:generate`
+   - *(RS256 JWT signing keys are auto-generated and stored encrypted in PostgreSQL — no `JWT_*` env vars or init container needed unless you want to supply your own.)*
 4. **Domain & TLS**: Attach your domain in Dokploy with HTTPS enabled.

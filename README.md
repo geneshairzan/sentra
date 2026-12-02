@@ -20,7 +20,6 @@ Lightweight centralized authentication & authorization service for games — bui
 ```bash
 cd app
 cp .env.example .env
-npm run keys:generate
 docker compose up -d postgres
 npm run db:migrate
 npm run dev

@@ -176,3 +176,12 @@ export const emailVerificationTokens = pgTable("email_verification_tokens", {
   consumedAt: timestamp("consumed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const signingKeys = pgTable("signing_keys", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  kid: text("kid").notNull().unique(),
+  privateKeyEnc: text("private_key_enc").notNull(),
+  publicKeyPem: text("public_key_pem").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
