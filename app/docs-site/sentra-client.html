@@ -1,0 +1,1130 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Centralized authentication and RBAC documentation for SENTRA">
+      
+      
+      
+        <link rel="canonical" href="https://auth.smartitechnology.com/docs/sentra-client.html">
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="admin-guide.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Client API Contract - SENTRA Docs</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#sentra-client-api-contract" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="index.html" title="SENTRA Docs" class="md-header__button md-logo" aria-label="SENTRA Docs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            SENTRA Docs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Client API Contract
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="SENTRA Docs" class="md-nav__button md-logo" aria-label="SENTRA Docs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    SENTRA Docs
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client API Contract
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="sentra-client.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client API Contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-prerequisites-in-sentra-admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Prerequisites in SENTRA Admin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-oidc-discovery-jwks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. OIDC Discovery &amp; JWKS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-authorization-request-get-oauthauthorize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Authorization Request (GET /oauth/authorize)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Authorization Request (GET /oauth/authorize)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#query-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Query Parameters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#callback-response" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Callback Response
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-token-exchange-post-oauthtoken" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Token Exchange (POST /oauth/token)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Token Exchange (POST /oauth/token)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4a-exchange-authorization-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4A. Exchange Authorization Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4b-refresh-tokens-rotating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4B. Refresh Tokens (Rotating)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#token-response-200-ok" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Token Response (200 OK)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#error-response-400-401-403" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error Response (400 / 401 / 403)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-jwt-claims-contract-access_token-id_token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. JWT Claims Contract (access_token &amp; id_token)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-userinfo-get-oauthuserinfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. UserInfo (GET /oauth/userinfo)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-revoke-logout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Revoke &amp; Logout
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="admin-guide.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Admin Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ARCHITECTURE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="DEPLOYMENT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADRs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADRs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="adr/0001-minimal-nextjs-oidc-idp.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0001 Minimal Next.js OIDC IdP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="adr/0002-scoped-service-subject-and-auth-only-boundary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0002 Scoped Subject & Auth-Only Boundary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-prerequisites-in-sentra-admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Prerequisites in SENTRA Admin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-oidc-discovery-jwks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. OIDC Discovery &amp; JWKS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-authorization-request-get-oauthauthorize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Authorization Request (GET /oauth/authorize)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Authorization Request (GET /oauth/authorize)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#query-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Query Parameters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#callback-response" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Callback Response
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-token-exchange-post-oauthtoken" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Token Exchange (POST /oauth/token)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Token Exchange (POST /oauth/token)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4a-exchange-authorization-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4A. Exchange Authorization Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4b-refresh-tokens-rotating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4B. Refresh Tokens (Rotating)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#token-response-200-ok" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Token Response (200 OK)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#error-response-400-401-403" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error Response (400 / 401 / 403)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-jwt-claims-contract-access_token-id_token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. JWT Claims Contract (access_token &amp; id_token)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-userinfo-get-oauthuserinfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. UserInfo (GET /oauth/userinfo)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-revoke-logout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Revoke &amp; Logout
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="sentra-client-api-contract">SENTRA Client API Contract</h1>
+<p>This document defines the authentication and token contract for <strong>Services</strong> (games and applications) integrating with SENTRA.</p>
+<p>Base URL (Production): <code>https://auth.smartitechnology.com</code></p>
+<hr />
+<h2 id="1-prerequisites-in-sentra-admin">1. Prerequisites in SENTRA Admin</h2>
+<p>Before a client can authenticate players:</p>
+<ol>
+<li>Register a <strong>Service</strong> in <code>/admin/services</code> (e.g., <code>service_id = "my-rpg"</code>).</li>
+<li>Add one or more <strong>Redirect URIs</strong>:</li>
+<li>Web apps: <code>https://game.example.com/callback</code></li>
+<li>Localhost / desktop loopback: <code>http://127.0.0.1:41234/callback</code> or <code>http://localhost/callback</code> (ephemeral loopback ports are accepted)</li>
+<li>Native / mobile / custom game schemes: <code>mygame://auth/callback</code></li>
+<li>Choose client mode:</li>
+<li><strong>Public PKCE Client</strong> (no <code>client_secret</code>, recommended for desktop, mobile, Unity/Godot, and SPAs)</li>
+<li><strong>Confidential Client</strong> (issues a <code>client_secret</code> for server-to-server backends; PKCE is still supported)</li>
+</ol>
+<hr />
+<h2 id="2-oidc-discovery-jwks">2. OIDC Discovery &amp; JWKS</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Endpoint</th>
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>/.well-known/openid-configuration</code></td>
+<td style="text-align: left;"><code>GET</code></td>
+<td style="text-align: left;">Standard OIDC discovery metadata</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/.well-known/jwks.json</code></td>
+<td style="text-align: left;"><code>GET</code></td>
+<td style="text-align: left;">RS256 public signing key(s) (<code>Cache-Control: max-age=300</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Clients and game backends should verify JWT signatures using the public key(s) from <code>/.well-known/jwks.json</code> (<code>alg: RS256</code>).</p>
+<hr />
+<h2 id="3-authorization-request-get-oauthauthorize">3. Authorization Request (<code>GET /oauth/authorize</code>)</h2>
+<p>Redirect the player's browser or system webview to:</p>
+<pre><code class="language-http">GET /oauth/authorize
+  ?response_type=code
+  &amp;client_id=&lt;service_id&gt;
+  &amp;redirect_uri=&lt;registered_redirect_uri&gt;
+  &amp;scope=openid%20profile%20email
+  &amp;state=&lt;random_csrf_state&gt;
+  &amp;code_challenge=&lt;base64url(sha256(code_verifier))&gt;
+  &amp;code_challenge_method=S256
+  &amp;nonce=&lt;optional_nonce&gt;
+</code></pre>
+<h3 id="query-parameters">Query Parameters</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Required</th>
+<th style="text-align: left;">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>response_type</code></td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: left;">Must be <code>code</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>client_id</code></td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: left;">The <strong>Service</strong> <code>service_id</code> slug</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>redirect_uri</code></td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: left;">Must match a registered URI on the Service</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_challenge</code></td>
+<td style="text-align: left;">Yes (Public)</td>
+<td style="text-align: left;">PKCE <code>S256</code> challenge (<code>BASE64URL(SHA256(code_verifier))</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_challenge_method</code></td>
+<td style="text-align: left;">Yes (with PKCE)</td>
+<td style="text-align: left;">Must be <code>S256</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>scope</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Defaults to <code>openid profile email</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>state</code></td>
+<td style="text-align: left;">Recommended</td>
+<td style="text-align: left;">Echoed back unchanged on redirect</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nonce</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Echoed into <code>id_token</code> if supplied</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>provider</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Optional IdP hint (<code>google</code>). When unauthenticated and Google SSO is enabled, skips SENTRA's <code>/login</code> screen and redirects directly to Google sign-in before returning to your <code>redirect_uri</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="callback-response">Callback Response</h3>
+<p>On success, SENTRA auto-enrolls the <strong>User</strong> into the <strong>Service</strong> (assigning default roles such as <code>player</code> on first login) and redirects to:</p>
+<pre><code class="language-http">&lt;redirect_uri&gt;?code=&lt;one_time_code&gt;&amp;state=&lt;state&gt;
+</code></pre>
+<ul>
+<li>Authorization codes expire in <strong>5 minutes</strong> and are single-use.</li>
+<li>If the User is globally banned or banned on this Service, login is denied on SENTRA's login screen.</li>
+</ul>
+<hr />
+<h2 id="4-token-exchange-post-oauthtoken">4. Token Exchange (<code>POST /oauth/token</code>)</h2>
+<p>Accepts <code>application/x-www-form-urlencoded</code> or <code>application/json</code>. CORS is enabled (<code>*</code>).</p>
+<h3 id="4a-exchange-authorization-code">4A. Exchange Authorization Code</h3>
+<pre><code class="language-http">POST /oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code
+&amp;code=&lt;one_time_code&gt;
+&amp;redirect_uri=&lt;same_redirect_uri&gt;
+&amp;client_id=&lt;service_id&gt;
+&amp;code_verifier=&lt;raw_pkce_verifier&gt;
+</code></pre>
+<p>For confidential clients, also pass <code>client_secret</code> in the body or via <code>Authorization: Basic base64(client_id:client_secret)</code>.</p>
+<h3 id="4b-refresh-tokens-rotating">4B. Refresh Tokens (Rotating)</h3>
+<pre><code class="language-http">POST /oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token
+&amp;refresh_token=&lt;refresh_token&gt;
+&amp;client_id=&lt;service_id&gt;
+</code></pre>
+<p>Refresh tokens live for <strong>30 days</strong> and rotate on every use. Reusing an already-rotated refresh token revokes the entire token family (<code>400 invalid_grant</code>).</p>
+<h3 id="token-response-200-ok">Token Response (<code>200 OK</code>)</h3>
+<pre><code class="language-json">{
+  &quot;token_type&quot;: &quot;Bearer&quot;,
+  &quot;access_token&quot;: &quot;&lt;RS256 JWT (15m)&gt;&quot;,
+  &quot;id_token&quot;: &quot;&lt;RS256 JWT (1h)&gt;&quot;,
+  &quot;refresh_token&quot;: &quot;&lt;opaque rotating token (30d)&gt;&quot;,
+  &quot;expires_in&quot;: 900,
+  &quot;scope&quot;: &quot;openid profile email&quot;
+}
+</code></pre>
+<h3 id="error-response-400-401-403">Error Response (<code>400</code> / <code>401</code> / <code>403</code>)</h3>
+<pre><code class="language-json">{
+  &quot;error&quot;: &quot;invalid_grant&quot;,
+  &quot;error_description&quot;: &quot;Authorization code is invalid, expired, or used.&quot;
+}
+</code></pre>
+<hr />
+<h2 id="5-jwt-claims-contract-access_token-id_token">5. JWT Claims Contract (<code>access_token</code> &amp; <code>id_token</code>)</h2>
+<pre><code class="language-json">{
+  &quot;iss&quot;: &quot;https://auth.smartitechnology.com&quot;,
+  &quot;sub&quot;: &quot;usr_7f9a1c2d3e4f5a6b7c8d9e0f.my-rpg&quot;,
+  &quot;aud&quot;: &quot;my-rpg&quot;,
+  &quot;service_id&quot;: &quot;my-rpg&quot;,
+  &quot;auth_id&quot;: &quot;usr_7f9a1c2d3e4f5a6b7c8d9e0f&quot;,
+  &quot;email&quot;: &quot;player@example.com&quot;,
+  &quot;name&quot;: &quot;Player One&quot;,
+  &quot;picture&quot;: &quot;https://...&quot;,
+  &quot;roles&quot;: [&quot;player&quot;, &quot;vip&quot;],
+  &quot;permissions&quot;: [&quot;match:join&quot;, &quot;cosmetics:vip&quot;],
+  &quot;token_use&quot;: &quot;access&quot;,
+  &quot;iat&quot;: 1764680000,
+  &quot;exp&quot;: 1764680900
+}
+</code></pre>
+<ul>
+<li><strong><code>sub</code></strong>: Composite subject <strong><code>{auth_id}.{service_id}</code></strong>. Use <code>sub</code> directly as your game's player ID or external save-storage key.</li>
+<li><strong><code>roles</code></strong>: Array of <strong>Role</strong> names assigned to this <strong>User</strong> inside this <strong>Service</strong>.</li>
+<li><strong><code>permissions</code></strong>: Flattened array of <strong>Permission</strong> identifiers granted by those roles.</li>
+</ul>
+<hr />
+<h2 id="6-userinfo-get-oauthuserinfo">6. UserInfo (<code>GET /oauth/userinfo</code>)</h2>
+<p>Fetches live <strong>User</strong> profile, bans, and current <strong>Service</strong> RBAC claims using the <code>access_token</code>:</p>
+<pre><code class="language-http">GET /oauth/userinfo
+Authorization: Bearer &lt;access_token&gt;
+</code></pre>
+<p>Returns <code>200 OK</code>:</p>
+<pre><code class="language-json">{
+  &quot;sub&quot;: &quot;usr_7f9a1c2d3e4f5a6b7c8d9e0f.my-rpg&quot;,
+  &quot;auth_id&quot;: &quot;usr_7f9a1c2d3e4f5a6b7c8d9e0f&quot;,
+  &quot;service_id&quot;: &quot;my-rpg&quot;,
+  &quot;email&quot;: &quot;player@example.com&quot;,
+  &quot;email_verified&quot;: true,
+  &quot;name&quot;: &quot;Player One&quot;,
+  &quot;picture&quot;: &quot;https://...&quot;,
+  &quot;roles&quot;: [&quot;player&quot;],
+  &quot;permissions&quot;: [&quot;match:join&quot;]
+}
+</code></pre>
+<p>Returns <code>401 invalid_token</code> if the token is invalid/expired, or <code>403 access_denied</code> if the User is banned or the Service is disabled.</p>
+<hr />
+<h2 id="7-revoke-logout">7. Revoke &amp; Logout</h2>
+<ul>
+<li><strong>Revoke refresh token:</strong>
+  ```http
+  POST /oauth/revoke
+  Content-Type: application/x-www-form-urlencoded</li>
+</ul>
+<p>token=<refresh_token>
+  <code>- **End central SSO session:**</code>http
+  GET /oauth/logout?client_id=<service_id>&amp;post_logout_redirect_uri=<registered_uri>
+  ```</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

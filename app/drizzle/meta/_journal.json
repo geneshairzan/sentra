@@ -36,6 +36,13 @@
       "when": 1796197675979,
       "tag": "0004_lean_quicksilver",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796217189872,
+      "tag": "0005_light_talisman",
+      "breakpoints": true
     }
   ]
 }

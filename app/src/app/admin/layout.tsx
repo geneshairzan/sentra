@@ -1,5 +1,8 @@
 import {
+  BookOpen,
   Boxes,
+  FileCode2,
+  Key,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -93,6 +96,34 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Settings className="h-4 w-4 text-zinc-400" />
               Settings
             </Link>
+            <Link
+              href="/admin/tokens"
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+            >
+              <Key className="h-4 w-4 text-zinc-400" />
+              API Tokens
+            </Link>
+
+            <div className="my-3 border-t border-zinc-800/80 pt-3">
+              <a
+                href="/api/docs"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+              >
+                <FileCode2 className="h-4 w-4 text-zinc-500" />
+                API Docs (Swagger)
+              </a>
+              <a
+                href="/docs"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+              >
+                <BookOpen className="h-4 w-4 text-zinc-500" />
+                Docs (MkDocs)
+              </a>
+            </div>
           </nav>
         </div>
 

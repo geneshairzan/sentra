@@ -11,6 +11,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
     "db:studio": "drizzle-kit studio",
+    "docs:build": "docker run --rm -v \"$(pwd)/..:/docs\" squidfunk/mkdocs-material build",
     "keys:generate": "node scripts/generate-keys.mjs"
   },
   "dependencies": {

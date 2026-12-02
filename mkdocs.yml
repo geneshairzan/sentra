@@ -1,0 +1,29 @@
+site_name: SENTRA Docs
+site_description: Centralized authentication and RBAC documentation for SENTRA
+site_url: https://auth.smartitechnology.com/docs/
+docs_dir: docs
+site_dir: app/docs-site
+use_directory_urls: false
+
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: indigo
+    accent: indigo
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+nav:
+  - Overview: index.md
+  - Client API Contract: sentra-client.md
+  - Admin Guide: admin-guide.md
+  - Architecture: ARCHITECTURE.md
+  - Deployment: DEPLOYMENT.md
+  - ADRs:
+      - 0001 Minimal Next.js OIDC IdP: adr/0001-minimal-nextjs-oidc-idp.md
+      - 0002 Scoped Subject & Auth-Only Boundary: adr/0002-scoped-service-subject-and-auth-only-boundary.md

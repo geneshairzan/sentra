@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+         <loc>https://auth.smartitechnology.com/docs/index.html</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://auth.smartitechnology.com/docs/ARCHITECTURE.html</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://auth.smartitechnology.com/docs/DEPLOYMENT.html</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://auth.smartitechnology.com/docs/admin-guide.html</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://auth.smartitechnology.com/docs/sentra-client.html</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://auth.smartitechnology.com/docs/adr/0001-minimal-nextjs-oidc-idp.html</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://auth.smartitechnology.com/docs/adr/0002-scoped-service-subject-and-auth-only-boundary.html</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+</urlset>

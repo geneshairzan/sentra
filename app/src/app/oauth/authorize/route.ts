@@ -4,9 +4,12 @@ import { db } from "@/db";
 import { authorizationCodes, services } from "@/db/schema";
 import { randomToken, sha256Hex } from "@/lib/crypto";
 import { getIssuerUrl } from "@/lib/env";
+import { getEffectiveGoogleConfig } from "@/lib/google-config";
 import { ensureServiceEnrollment } from "@/lib/rbac";
 import { isAllowedRedirectUri } from "@/lib/redirect-uri";
 import { getCurrentSessionUser } from "@/lib/session";
+
+const SUPPORTED_PROVIDERS = new Set(["google"]);
 
 function loginErrorRedirect(issuer: string, errorCode: string, detail?: string): NextResponse {
   const url = new URL("/login", issuer);
@@ -44,6 +47,7 @@ export async function GET(request: NextRequest) {
   const nonce = params.get("nonce");
   const codeChallenge = params.get("code_challenge")?.trim();
   const codeChallengeMethod = params.get("code_challenge_method")?.trim() || "S256";
+  const provider = params.get("provider")?.trim().toLowerCase() || null;
 
   if (!clientId || !redirectUri) {
     return loginErrorRedirect(issuer, "invalid_client", "Missing client_id or redirect_uri.");
@@ -96,12 +100,39 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  if (provider && !SUPPORTED_PROVIDERS.has(provider)) {
+    return clientErrorRedirect(
+      redirectUri,
+      "invalid_request",
+      `Unsupported provider "${provider}".`,
+      state,
+    );
+  }
+
   const user = await getCurrentSessionUser();
   if (!user) {
-    const returnTo = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    // Strip `provider` from return_to so fallback/cookie issues never loop back to the IdP.
+    const returnParams = new URLSearchParams(params);
+    returnParams.delete("provider");
+    const returnToQuery = returnParams.toString();
+    const returnTo = returnToQuery
+      ? `${request.nextUrl.pathname}?${returnToQuery}`
+      : request.nextUrl.pathname;
+
     const loginUrl = new URL("/login", issuer);
     loginUrl.searchParams.set("return_to", returnTo);
     loginUrl.searchParams.set("service", service.name);
+
+    if (provider === "google") {
+      const google = await getEffectiveGoogleConfig();
+      if (google.enabled) {
+        const googleStartUrl = new URL("/api/auth/google", issuer);
+        googleStartUrl.searchParams.set("return_to", returnTo);
+        return NextResponse.redirect(googleStartUrl);
+      }
+      loginUrl.searchParams.set("error", "google_not_configured");
+    }
+
     return NextResponse.redirect(loginUrl);
   }
 
