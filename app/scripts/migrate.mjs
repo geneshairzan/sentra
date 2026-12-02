@@ -16,6 +16,31 @@ function hashPassword(secret) {
   return `${salt}:${derived}`;
 }
 
+function describeDatabaseTarget(connectionString) {
+  try {
+    const u = new URL(connectionString);
+    return `${u.hostname}:${u.port || "5432"}/${u.pathname.replace(/^\//, "")}`;
+  } catch {
+    return "<unparseable DATABASE_URL>";
+  }
+}
+
+async function waitForDatabase(pool, target) {
+  const maxAttempts = 10;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      await pool.query("SELECT 1");
+      return;
+    } catch (err) {
+      if (attempt === maxAttempts) throw err;
+      console.warn(
+        `[migrate] Waiting for PostgreSQL (${target}) [attempt ${attempt}/${maxAttempts}]: ${err.code || err.message}`,
+      );
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+}
+
 async function seedDefaultAdmin(pool) {
   const username = (process.env.DEFAULT_ADMIN_USERNAME || "admin").trim().toLowerCase();
   const password = process.env.DEFAULT_ADMIN_PASSWORD || "password";
@@ -46,11 +71,13 @@ async function main() {
     throw new Error("DATABASE_URL environment variable is required");
   }
 
+  const target = describeDatabaseTarget(connectionString);
   const pool = new Pool({ connectionString });
   try {
+    await waitForDatabase(pool, target);
     const db = drizzle(pool);
     const migrationsFolder = path.resolve(process.cwd(), "drizzle");
-    console.log(`[migrate] Applying Drizzle migrations from ${migrationsFolder}...`);
+    console.log(`[migrate] Applying Drizzle migrations from ${migrationsFolder} to ${target}...`);
     await migrate(db, { migrationsFolder });
     console.log("[migrate] Migrations applied successfully.");
     await seedDefaultAdmin(pool);
