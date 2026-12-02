@@ -7,9 +7,11 @@ type Theme = "dark" | "light";
 
 export function ThemeToggle({
   variant = "icon",
+  size = "md",
   className = "",
 }: {
   variant?: "icon" | "pill";
+  size?: "sm" | "md";
   className?: string;
 }) {
   const [theme, setTheme] = useState<Theme | null>(null);
@@ -50,15 +52,23 @@ export function ThemeToggle({
     );
   }
 
+  const sizeClasses =
+    size === "sm" ? "h-8 w-8 rounded-lg" : "h-9 w-9 rounded-xl";
+  const iconClasses = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
+
   return (
     <button
       type="button"
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-white/80 text-zinc-700 shadow-xs backdrop-blur-sm transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white ${className}`}
+      className={`inline-flex items-center justify-center border border-zinc-200 bg-white/80 text-zinc-700 shadow-xs backdrop-blur-sm transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white ${sizeClasses} ${className}`}
     >
-      {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-indigo-500" />}
+      {isDark ? (
+        <Sun className={`${iconClasses} text-amber-400`} />
+      ) : (
+        <Moon className={`${iconClasses} text-indigo-500`} />
+      )}
     </button>
   );
 }
