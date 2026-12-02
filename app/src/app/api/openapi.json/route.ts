@@ -131,13 +131,13 @@ export function GET(request: NextRequest) {
       "/api/admin/services": {
         get: {
           tags: ["Admin — Services"],
-          summary: "List all Services",
+          summary: "List Services (Admins see all; Users see only owned Services)",
           security: [{ AdminApiToken: [] }],
           responses: { "200": { description: "Services list" }, "401": { description: "Unauthorized" } },
         },
         post: {
           tags: ["Admin — Services"],
-          summary: "Create a Service realm",
+          summary: "Create a Service realm (owned by creator, or specified ownerId for Admins)",
           security: [{ AdminApiToken: [] }],
           requestBody: {
             required: true,
@@ -152,6 +152,7 @@ export function GET(request: NextRequest) {
                     description: { type: "string" },
                     redirectUris: { type: "array", items: { type: "string" }, example: ["http://localhost:3001/callback"] },
                     isConfidential: { type: "boolean", default: false },
+                    ownerId: { type: "string", nullable: true, description: "Admin-only optional owner user ID" },
                   },
                 },
               },
@@ -170,7 +171,7 @@ export function GET(request: NextRequest) {
         },
         patch: {
           tags: ["Admin — Services"],
-          summary: "Update Service settings or rotate client_secret",
+          summary: "Update Service settings, rotate client_secret, or reassign owner (Admin only)",
           security: [{ AdminApiToken: [] }],
           parameters: [{ name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
           requestBody: {
@@ -184,6 +185,7 @@ export function GET(request: NextRequest) {
                     redirectUris: { type: "array", items: { type: "string" } },
                     isActive: { type: "boolean" },
                     secretAction: { type: "string", enum: ["rotate", "make_public"] },
+                    ownerId: { type: "string", nullable: true, description: "Admin-only owner reassignment" },
                   },
                 },
               },

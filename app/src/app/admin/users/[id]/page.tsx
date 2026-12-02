@@ -1,9 +1,10 @@
 import { asc, eq } from "drizzle-orm";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
 import { roles, services, serviceUsers, users, userServiceRoles } from "@/db/schema";
 import { UserDetail } from "@/components/user-detail";
 import { formatScopedSubject } from "@/lib/rbac";
+import { requireAdminUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,11 @@ export default async function UserDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const admin = await requireAdminUser();
+  if (!admin) {
+    redirect("/admin");
+  }
+
   const { id: userId } = await params;
   const userRows = await db.select().from(users).where(eq(users.id, userId)).limit(1);
   const user = userRows[0];

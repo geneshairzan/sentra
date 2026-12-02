@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/login?return_to=%2Fadmin");
   }
 
-  if (user.isBanned || !user.isAdmin) {
+  if (user.isBanned) {
     return (
       <div className="relative min-h-screen">
         <div className="fixed top-5 right-5 z-20">
@@ -33,12 +33,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="rounded-2xl border border-zinc-200 bg-white/90 p-8 text-center shadow-xl dark:border-zinc-800 dark:bg-zinc-900/70">
             <ShieldAlert className="mx-auto mb-3 h-10 w-10 text-amber-500 dark:text-amber-400" />
             <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Admin Access Required
+              Account Disabled
             </h1>
             <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
               Signed in as{" "}
               <span className="font-medium text-zinc-900 dark:text-zinc-200">{user.email}</span>,
-              which does not have Admin privileges.
+              which has been disabled by an administrator.
             </p>
             <div className="mt-6 flex justify-center gap-3">
               <Link
@@ -88,20 +88,24 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Boxes className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
               Services
             </Link>
-            <Link
-              href="/admin/users"
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
-            >
-              <Users className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-              Users
-            </Link>
-            <Link
-              href="/admin/settings"
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
-            >
-              <Settings className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-              Settings
-            </Link>
+            {user.isAdmin && (
+              <>
+                <Link
+                  href="/admin/users"
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                >
+                  <Users className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+                  Users
+                </Link>
+                <Link
+                  href="/admin/settings"
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                >
+                  <Settings className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+                  Settings
+                </Link>
+              </>
+            )}
             <Link
               href="/admin/tokens"
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
@@ -136,9 +140,20 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="mt-6 border-t border-zinc-200 pt-4 dark:border-zinc-800">
           <div className="mb-3 flex items-center justify-between gap-2 px-2">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                {user.name}
-              </p>
+              <div className="flex items-center gap-1.5">
+                <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  {user.name}
+                </p>
+                <span
+                  className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                    user.isAdmin
+                      ? "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300"
+                      : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+                  }`}
+                >
+                  {user.isAdmin ? "Admin" : "User"}
+                </span>
+              </div>
               <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{user.email}</p>
             </div>
             <ThemeToggle variant="pill" className="hidden md:inline-flex" />

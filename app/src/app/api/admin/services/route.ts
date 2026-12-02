@@ -1,11 +1,12 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
-import { roles, services, serviceUsers } from "@/db/schema";
-import { withAdminAuth } from "@/lib/admin-api";
+import { roles, services, users } from "@/db/schema";
+import { withAuthenticatedUser } from "@/lib/admin-api";
 import { hashSecret, randomToken } from "@/lib/crypto";
 import { isValidRedirectUriFormat } from "@/lib/redirect-uri";
+import { listServicesForUser } from "@/lib/services-query";
 
 const createServiceSchema = z.object({
   serviceId: z
@@ -19,36 +20,19 @@ const createServiceSchema = z.object({
   description: z.string().trim().max(300).optional().default(""),
   redirectUris: z.array(z.string().trim()).min(1, "At least one redirect URI is required"),
   isConfidential: z.boolean().optional().default(false),
+  ownerId: z.string().trim().min(1).nullable().optional(),
 });
 
 export async function GET() {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
-  const list = await db
-    .select({
-      id: services.id,
-      serviceId: services.serviceId,
-      name: services.name,
-      description: services.description,
-      isConfidential: sql<boolean>`${services.clientSecretHash} IS NOT NULL`,
-      redirectUris: services.redirectUris,
-      isActive: services.isActive,
-      createdAt: services.createdAt,
-      userCount: sql<number>`count(distinct ${serviceUsers.userId})::int`,
-      roleCount: sql<number>`count(distinct ${roles.id})::int`,
-    })
-    .from(services)
-    .leftJoin(serviceUsers, eq(services.id, serviceUsers.serviceId))
-    .leftJoin(roles, eq(services.id, roles.serviceId))
-    .groupBy(services.id)
-    .orderBy(desc(services.createdAt));
-
+  const list = await listServicesForUser(auth.user);
   return NextResponse.json({ services: list });
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const json = await request.json().catch(() => null);
@@ -58,6 +42,27 @@ export async function POST(request: NextRequest) {
       { error: parsed.error.issues[0]?.message ?? "Invalid payload" },
       { status: 400 },
     );
+  }
+
+  let resolvedOwnerId: string | null = auth.user.id;
+  if (parsed.data.ownerId !== undefined) {
+    if (!auth.user.isAdmin && parsed.data.ownerId !== auth.user.id) {
+      return NextResponse.json(
+        { error: "Only Admins can assign a Service to another user" },
+        { status: 403 },
+      );
+    }
+    if (parsed.data.ownerId !== null) {
+      const ownerRow = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, parsed.data.ownerId))
+        .limit(1);
+      if (!ownerRow[0]) {
+        return NextResponse.json({ error: "Owner user not found" }, { status: 400 });
+      }
+    }
+    resolvedOwnerId = parsed.data.ownerId;
   }
 
   const invalidUri = parsed.data.redirectUris.find((u) => !isValidRedirectUriFormat(u));
@@ -88,6 +93,7 @@ export async function POST(request: NextRequest) {
       .insert(services)
       .values({
         serviceId: parsed.data.serviceId,
+        ownerId: resolvedOwnerId,
         name: parsed.data.name,
         description: parsed.data.description,
         redirectUris: Array.from(new Set(parsed.data.redirectUris)),

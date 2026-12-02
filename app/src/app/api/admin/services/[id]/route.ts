@@ -1,20 +1,12 @@
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
-import {
-  permissions,
-  rolePermissions,
-  roles,
-  services,
-  serviceUsers,
-  users,
-  userServiceRoles,
-} from "@/db/schema";
-import { withAdminAuth } from "@/lib/admin-api";
+import { services, users } from "@/db/schema";
+import { requireServiceAccess, withAuthenticatedUser } from "@/lib/admin-api";
 import { hashSecret, randomToken } from "@/lib/crypto";
-import { formatScopedSubject } from "@/lib/rbac";
 import { isValidRedirectUriFormat } from "@/lib/redirect-uri";
+import { loadServiceDetail } from "@/lib/services-query";
 
 const updateServiceSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
@@ -22,101 +14,35 @@ const updateServiceSchema = z.object({
   redirectUris: z.array(z.string().trim()).min(1).optional(),
   isActive: z.boolean().optional(),
   secretAction: z.enum(["rotate", "make_public"]).optional(),
+  ownerId: z.string().trim().min(1).nullable().optional(),
 });
 
 export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id } = await context.params;
-  const svcRows = await db.select().from(services).where(eq(services.id, id)).limit(1);
-  const service = svcRows[0];
-  if (!service) {
-    return NextResponse.json({ error: "Service not found" }, { status: 404 });
-  }
+  const access = await requireServiceAccess(auth.user, id);
+  if (access.errorResponse) return access.errorResponse;
 
-  const [svcRoles, svcPerms, memberRows, userRoleRows] = await Promise.all([
-    db.select().from(roles).where(eq(roles.serviceId, id)).orderBy(asc(roles.name)),
-    db.select().from(permissions).where(eq(permissions.serviceId, id)).orderBy(asc(permissions.name)),
-    db
-      .select({
-        membershipId: serviceUsers.id,
-        userId: users.id,
-        email: users.email,
-        name: users.name,
-        avatarUrl: users.avatarUrl,
-        isUserBanned: users.isBanned,
-        isServiceBanned: serviceUsers.isBanned,
-        lastLoginAt: serviceUsers.lastLoginAt,
-      })
-      .from(serviceUsers)
-      .innerJoin(users, eq(serviceUsers.userId, users.id))
-      .where(eq(serviceUsers.serviceId, id)),
-    db
-      .select()
-      .from(userServiceRoles)
-      .where(eq(userServiceRoles.serviceId, id)),
-  ]);
-
-  const rolePermRows =
-    svcRoles.length > 0
-      ? await db
-          .select()
-          .from(rolePermissions)
-          .innerJoin(roles, eq(rolePermissions.roleId, roles.id))
-          .where(eq(roles.serviceId, id))
-      : [];
-
-  const permMap = new Map<string, string[]>();
-  for (const row of rolePermRows) {
-    const list = permMap.get(row.role_permissions.roleId) ?? [];
-    list.push(row.role_permissions.permissionId);
-    permMap.set(row.role_permissions.roleId, list);
-  }
-
-  const userRolesMap = new Map<string, string[]>();
-  for (const row of userRoleRows) {
-    const list = userRolesMap.get(row.userId) ?? [];
-    list.push(row.roleId);
-    userRolesMap.set(row.userId, list);
-  }
-
-  return NextResponse.json({
-    service: {
-      id: service.id,
-      serviceId: service.serviceId,
-      name: service.name,
-      description: service.description,
-      redirectUris: service.redirectUris,
-      isActive: service.isActive,
-      isConfidential: Boolean(service.clientSecretHash),
-      createdAt: service.createdAt,
-      updatedAt: service.updatedAt,
-    },
-    roles: svcRoles.map((r) => ({
-      ...r,
-      permissionIds: permMap.get(r.id) ?? [],
-    })),
-    permissions: svcPerms,
-    members: memberRows.map((m) => ({
-      ...m,
-      scopedSub: formatScopedSubject(m.userId, service.serviceId),
-      roleIds: userRolesMap.get(m.userId) ?? [],
-    })),
-  });
+  const detail = await loadServiceDetail(access.service);
+  return NextResponse.json(detail);
 }
 
 export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id } = await context.params;
+  const access = await requireServiceAccess(auth.user, id);
+  if (access.errorResponse) return access.errorResponse;
+
   const json = await request.json().catch(() => null);
   const parsed = updateServiceSchema.safeParse(json);
   if (!parsed.success) {
@@ -133,6 +59,25 @@ export async function PATCH(
     }
   }
 
+  if (parsed.data.ownerId !== undefined) {
+    if (!auth.user.isAdmin) {
+      return NextResponse.json(
+        { error: "Only Admins can reassign Service ownership" },
+        { status: 403 },
+      );
+    }
+    if (parsed.data.ownerId !== null) {
+      const ownerRow = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, parsed.data.ownerId))
+        .limit(1);
+      if (!ownerRow[0]) {
+        return NextResponse.json({ error: "Owner user not found" }, { status: 400 });
+      }
+    }
+  }
+
   let rotatedSecret: string | null = null;
   const updates: Partial<typeof services.$inferInsert> = {
     updatedAt: new Date(),
@@ -144,6 +89,7 @@ export async function PATCH(
     updates.redirectUris = Array.from(new Set(parsed.data.redirectUris));
   }
   if (parsed.data.isActive !== undefined) updates.isActive = parsed.data.isActive;
+  if (parsed.data.ownerId !== undefined) updates.ownerId = parsed.data.ownerId;
   if (parsed.data.secretAction === "rotate") {
     rotatedSecret = `cga_sec_${randomToken(24)}`;
     updates.clientSecretHash = hashSecret(rotatedSecret);
@@ -154,7 +100,7 @@ export async function PATCH(
   const [updated] = await db
     .update(services)
     .set(updates)
-    .where(eq(services.id, id))
+    .where(eq(services.id, access.service.id))
     .returning();
 
   if (!updated) {
@@ -165,6 +111,7 @@ export async function PATCH(
     service: {
       id: updated.id,
       serviceId: updated.serviceId,
+      ownerId: updated.ownerId,
       name: updated.name,
       description: updated.description,
       redirectUris: updated.redirectUris,
@@ -179,11 +126,17 @@ export async function DELETE(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id } = await context.params;
-  const deleted = await db.delete(services).where(eq(services.id, id)).returning({ id: services.id });
+  const access = await requireServiceAccess(auth.user, id);
+  if (access.errorResponse) return access.errorResponse;
+
+  const deleted = await db
+    .delete(services)
+    .where(eq(services.id, access.service.id))
+    .returning({ id: services.id });
   if (!deleted[0]) {
     return NextResponse.json({ error: "Service not found" }, { status: 404 });
   }

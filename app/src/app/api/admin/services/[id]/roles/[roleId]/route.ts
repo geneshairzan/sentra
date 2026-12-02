@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { rolePermissions, roles } from "@/db/schema";
-import { withAdminAuth } from "@/lib/admin-api";
+import { requireServiceAccess, withAuthenticatedUser } from "@/lib/admin-api";
 
 const updateRoleSchema = z.object({
   description: z.string().trim().max(200).optional(),
@@ -15,10 +15,13 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string; roleId: string }> },
 ) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id: serviceUuid, roleId } = await context.params;
+  const access = await requireServiceAccess(auth.user, serviceUuid);
+  if (access.errorResponse) return access.errorResponse;
+
   const json = await request.json().catch(() => null);
   const parsed = updateRoleSchema.safeParse(json);
   if (!parsed.success) {
@@ -69,10 +72,13 @@ export async function DELETE(
   _request: NextRequest,
   context: { params: Promise<{ id: string; roleId: string }> },
 ) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id: serviceUuid, roleId } = await context.params;
+  const access = await requireServiceAccess(auth.user, serviceUuid);
+  if (access.errorResponse) return access.errorResponse;
+
   const deleted = await db
     .delete(roles)
     .where(and(eq(roles.id, roleId), eq(roles.serviceId, serviceUuid)))

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { permissions } from "@/db/schema";
-import { withAdminAuth } from "@/lib/admin-api";
+import { requireServiceAccess, withAuthenticatedUser } from "@/lib/admin-api";
 
 const permSchema = z.object({
   name: z
@@ -17,10 +17,13 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id: serviceUuid } = await context.params;
+  const access = await requireServiceAccess(auth.user, serviceUuid);
+  if (access.errorResponse) return access.errorResponse;
+
   const json = await request.json().catch(() => null);
   const parsed = permSchema.safeParse(json);
   if (!parsed.success) {

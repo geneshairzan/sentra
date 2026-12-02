@@ -7,6 +7,9 @@ import { useState } from "react";
 export type ServiceRow = {
   id: string;
   serviceId: string;
+  ownerId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
   name: string;
   description: string;
   isConfidential: boolean;
@@ -16,7 +19,13 @@ export type ServiceRow = {
   roleCount: number;
 };
 
-export function ServicesManager({ initialServices }: { initialServices: ServiceRow[] }) {
+export function ServicesManager({
+  initialServices,
+  isAdmin = false,
+}: {
+  initialServices: ServiceRow[];
+  isAdmin?: boolean;
+}) {
   const [services, setServices] = useState<ServiceRow[]>(initialServices);
   const [showForm, setShowForm] = useState(false);
   const [serviceId, setServiceId] = useState("");
@@ -95,10 +104,12 @@ export function ServicesManager({ initialServices }: { initialServices: ServiceR
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-            Services
+            {isAdmin ? "Services" : "My Services"}
           </h1>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Each Service is an isolated auth realm with its own Roles, Permissions, and{" "}
+            {isAdmin
+              ? "All Service realms across SENTRA. Each Service has its own Roles, Permissions, and "
+              : "Services you own. Each Service is an isolated auth realm with its own Roles, Permissions, and "}
             <code className="text-zinc-800 dark:text-zinc-300">{"{auth_id}.{service_id}"}</code>{" "}
             subject namespace.
           </p>
@@ -289,6 +300,15 @@ export function ServicesManager({ initialServices }: { initialServices: ServiceR
                 <p className="text-xs text-zinc-500">
                   {svc.userCount} users · {svc.roleCount} roles · {svc.redirectUris.length} callback
                   URI(s)
+                  {isAdmin && (
+                    <>
+                      {" · "}
+                      Owner:{" "}
+                      {svc.ownerName
+                        ? `${svc.ownerName}${svc.ownerEmail ? ` (${svc.ownerEmail})` : ""}`
+                        : "Unassigned"}
+                    </>
+                  )}
                 </p>
               </div>
               <ArrowRight className="h-4 w-4 shrink-0 text-zinc-400 dark:text-zinc-500" />

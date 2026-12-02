@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -15,25 +15,44 @@ export default async function AdminOverviewPage({
 }) {
   const params = await searchParams;
   const currentUser = await getCurrentSessionUser();
-  if (currentUser?.isDefaultBootstrap && params.skip !== "1") {
+  if (!currentUser || currentUser.isBanned) {
+    redirect("/login?return_to=%2Fadmin");
+  }
+  if (currentUser.isAdmin && currentUser.isDefaultBootstrap && params.skip !== "1") {
     redirect("/admin/setup");
   }
 
-  const [svcCounts, userCounts, membershipCount] = await Promise.all([
-    db
-      .select({
-        total: sql<number>`count(*)::int`,
-        active: sql<number>`count(*) filter (where ${services.isActive})::int`,
-      })
-      .from(services),
-    db
-      .select({
-        total: sql<number>`count(*)::int`,
-        banned: sql<number>`count(*) filter (where ${users.isBanned})::int`,
-      })
-      .from(users),
-    db.select({ total: sql<number>`count(*)::int` }).from(serviceUsers),
-  ]);
+  const [svcCounts, userCounts, membershipCount] = currentUser.isAdmin
+    ? await Promise.all([
+        db
+          .select({
+            total: sql<number>`count(*)::int`,
+            active: sql<number>`count(*) filter (where ${services.isActive})::int`,
+          })
+          .from(services),
+        db
+          .select({
+            total: sql<number>`count(*)::int`,
+            banned: sql<number>`count(*) filter (where ${users.isBanned})::int`,
+          })
+          .from(users),
+        db.select({ total: sql<number>`count(*)::int` }).from(serviceUsers),
+      ])
+    : await Promise.all([
+        db
+          .select({
+            total: sql<number>`count(*)::int`,
+            active: sql<number>`count(*) filter (where ${services.isActive})::int`,
+          })
+          .from(services)
+          .where(eq(services.ownerId, currentUser.id)),
+        Promise.resolve([]),
+        db
+          .select({ total: sql<number>`count(*)::int` })
+          .from(serviceUsers)
+          .innerJoin(services, eq(serviceUsers.serviceId, services.id))
+          .where(eq(services.ownerId, currentUser.id)),
+      ]);
 
   const issuer = getIssuerUrl();
 
@@ -44,17 +63,19 @@ export default async function AdminOverviewPage({
           Overview
         </h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Central authentication realm summary and OIDC endpoints.
+          {currentUser.isAdmin
+            ? "Central authentication realm summary and OIDC endpoints."
+            : "Your owned Services summary and OIDC endpoints."}
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className={`grid gap-4 ${currentUser.isAdmin ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <Link
           href="/admin/services"
           className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
         >
           <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Services
+            {currentUser.isAdmin ? "Services" : "My Services"}
           </p>
           <p className="mt-2 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">
             {svcCounts[0]?.total ?? 0}
@@ -62,18 +83,20 @@ export default async function AdminOverviewPage({
           <p className="mt-1 text-xs text-zinc-500">{svcCounts[0]?.active ?? 0} active realms</p>
         </Link>
 
-        <Link
-          href="/admin/users"
-          className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
-        >
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Users
-          </p>
-          <p className="mt-2 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">
-            {userCounts[0]?.total ?? 0}
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">{userCounts[0]?.banned ?? 0} globally banned</p>
-        </Link>
+        {currentUser.isAdmin && (
+          <Link
+            href="/admin/users"
+            className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
+          >
+            <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Users
+            </p>
+            <p className="mt-2 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">
+              {userCounts[0]?.total ?? 0}
+            </p>
+            <p className="mt-1 text-xs text-zinc-500">{userCounts[0]?.banned ?? 0} globally banned</p>
+          </Link>
+        )}
 
         <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
           <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -82,7 +105,11 @@ export default async function AdminOverviewPage({
           <p className="mt-2 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">
             {membershipCount[0]?.total ?? 0}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">Total User × Service links</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            {currentUser.isAdmin
+              ? "Total User × Service links"
+              : "Enrollments across your Services"}
+          </p>
         </div>
       </div>
 

@@ -2,8 +2,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
-import { roles, services, serviceUsers, users, userServiceRoles } from "@/db/schema";
-import { withAdminAuth } from "@/lib/admin-api";
+import { roles, serviceUsers, users, userServiceRoles } from "@/db/schema";
+import { requireServiceAccess, withAuthenticatedUser } from "@/lib/admin-api";
 
 const updateAccessSchema = z.object({
   isBanned: z.boolean().optional(),
@@ -14,10 +14,13 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string; serviceId: string }> },
 ) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id: userId, serviceId: serviceUuid } = await context.params;
+  const access = await requireServiceAccess(auth.user, serviceUuid);
+  if (access.errorResponse) return access.errorResponse;
+
   const json = await request.json().catch(() => null);
   const parsed = updateAccessSchema.safeParse(json);
   if (!parsed.success) {
@@ -27,13 +30,22 @@ export async function PATCH(
     );
   }
 
-  const [userRows, svcRows] = await Promise.all([
+  const [userRows, membershipRows] = await Promise.all([
     db.select({ id: users.id }).from(users).where(eq(users.id, userId)).limit(1),
-    db.select({ id: services.id }).from(services).where(eq(services.id, serviceUuid)).limit(1),
+    db
+      .select()
+      .from(serviceUsers)
+      .where(and(eq(serviceUsers.userId, userId), eq(serviceUsers.serviceId, serviceUuid)))
+      .limit(1),
   ]);
 
-  if (!userRows[0] || !svcRows[0]) {
+  if (!userRows[0]) {
     return NextResponse.json({ error: "User or Service not found" }, { status: 404 });
+  }
+
+  // Non-admin service owners can only manage users already enrolled in their Service.
+  if (!auth.user.isAdmin && !membershipRows[0]) {
+    return NextResponse.json({ error: "User is not enrolled in this Service" }, { status: 404 });
   }
 
   if (parsed.data.roleIds && parsed.data.roleIds.length > 0) {

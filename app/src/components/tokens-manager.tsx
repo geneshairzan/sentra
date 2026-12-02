@@ -13,7 +13,13 @@ export type ApiTokenRow = {
   createdAt: string;
 };
 
-export function TokensManager({ initialTokens }: { initialTokens: ApiTokenRow[] }) {
+export function TokensManager({
+  initialTokens,
+  isAdmin = false,
+}: {
+  initialTokens: ApiTokenRow[];
+  isAdmin?: boolean;
+}) {
   const [tokens, setTokens] = useState<ApiTokenRow[]>(initialTokens);
   const [name, setName] = useState("");
   const [expiresInDays, setExpiresInDays] = useState("90");
@@ -82,7 +88,10 @@ export function TokensManager({ initialTokens }: { initialTokens: ApiTokenRow[] 
           </h1>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             Generate Bearer tokens (<code className="text-zinc-800 dark:text-zinc-300">snt_...</code>
-            ) to call Admin APIs or authenticate in Swagger.
+            ){" "}
+            {isAdmin
+              ? "to call Admin APIs or authenticate in Swagger."
+              : "to manage your owned Services via API or authenticate in Swagger."}
           </p>
         </div>
 
@@ -101,7 +110,7 @@ export function TokensManager({ initialTokens }: { initialTokens: ApiTokenRow[] 
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
-                Copy your Admin API Token now (shown once)
+                Copy your API Token now (shown once)
               </p>
               <p className="mt-1 text-xs text-amber-800/80 dark:text-amber-200/80">
                 Use as <code className="font-mono">Authorization: Bearer &lt;token&gt;</code> or

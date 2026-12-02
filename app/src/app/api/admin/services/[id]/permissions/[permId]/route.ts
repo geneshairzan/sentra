@@ -2,16 +2,19 @@ import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { permissions } from "@/db/schema";
-import { withAdminAuth } from "@/lib/admin-api";
+import { requireServiceAccess, withAuthenticatedUser } from "@/lib/admin-api";
 
 export async function DELETE(
   _request: NextRequest,
   context: { params: Promise<{ id: string; permId: string }> },
 ) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id: serviceUuid, permId } = await context.params;
+  const access = await requireServiceAccess(auth.user, serviceUuid);
+  if (access.errorResponse) return access.errorResponse;
+
   const deleted = await db
     .delete(permissions)
     .where(and(eq(permissions.id, permId), eq(permissions.serviceId, serviceUuid)))

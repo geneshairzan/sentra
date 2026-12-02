@@ -9,6 +9,9 @@ export type ServiceDetailData = {
   service: {
     id: string;
     serviceId: string;
+    ownerId?: string | null;
+    ownerName?: string | null;
+    ownerEmail?: string | null;
     name: string;
     description: string;
     redirectUris: string[];
@@ -39,7 +42,21 @@ export type ServiceDetailData = {
   issuer: string;
 };
 
-export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
+export type OwnerOption = {
+  id: string;
+  name: string;
+  email: string;
+};
+
+export function ServiceDetail({
+  initial,
+  isAdmin = false,
+  availableOwners = [],
+}: {
+  initial: ServiceDetailData;
+  isAdmin?: boolean;
+  availableOwners?: OwnerOption[];
+}) {
   const router = useRouter();
   const [tab, setTab] = useState<"settings" | "rbac" | "members">("settings");
   const [data, setData] = useState<ServiceDetailData>(initial);
@@ -53,6 +70,7 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
     initial.service.redirectUris.join("\n"),
   );
   const [isActive, setIsActive] = useState(initial.service.isActive);
+  const [ownerId, setOwnerId] = useState(initial.service.ownerId ?? "");
   const [newSecret, setNewSecret] = useState<string | null>(null);
   const [copiedSecret, setCopiedSecret] = useState(false);
 
@@ -72,6 +90,7 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
       setDescription(json.service.description);
       setRedirectUrisText(json.service.redirectUris.join("\n"));
       setIsActive(json.service.isActive);
+      setOwnerId(json.service.ownerId ?? "");
     }
   }
 
@@ -88,7 +107,13 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
     const res = await fetch(`/api/admin/services/${data.service.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, description, redirectUris, isActive }),
+      body: JSON.stringify({
+        name,
+        description,
+        redirectUris,
+        isActive,
+        ...(isAdmin ? { ownerId: ownerId || null } : {}),
+      }),
     });
     const json = (await res.json()) as { error?: string };
     if (!res.ok) {
@@ -372,6 +397,25 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                 className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
+            {isAdmin && availableOwners.length > 0 && (
+              <div>
+                <label className="mb-1 block text-xs text-zinc-600 dark:text-zinc-400">
+                  Service Owner
+                </label>
+                <select
+                  value={ownerId}
+                  onChange={(e) => setOwnerId(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                >
+                  <option value="">Unassigned (Admins only)</option>
+                  {availableOwners.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name} ({u.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
               <input
                 type="checkbox"
@@ -621,12 +665,18 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                 {data.members.map((member) => (
                   <tr key={member.userId}>
                     <td className="px-4 py-3">
-                      <Link
-                        href={`/admin/users/${member.userId}`}
-                        className="font-medium text-zinc-900 hover:text-indigo-600 dark:text-zinc-100 dark:hover:text-indigo-300"
-                      >
-                        {member.name}
-                      </Link>
+                      {isAdmin ? (
+                        <Link
+                          href={`/admin/users/${member.userId}`}
+                          className="font-medium text-zinc-900 hover:text-indigo-600 dark:text-zinc-100 dark:hover:text-indigo-300"
+                        >
+                          {member.name}
+                        </Link>
+                      ) : (
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                          {member.name}
+                        </span>
+                      )}
                       <p className="text-xs text-zinc-500 dark:text-zinc-400">{member.email}</p>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-zinc-700 dark:text-zinc-300">

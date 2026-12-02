@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { apiTokens } from "@/db/schema";
-import { withAdminAuth } from "@/lib/admin-api";
+import { withAuthenticatedUser } from "@/lib/admin-api";
 import { randomToken, sha256Hex } from "@/lib/crypto";
 
 const createTokenSchema = z.object({
@@ -12,7 +12,7 @@ const createTokenSchema = z.object({
 });
 
 export async function GET() {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const list = await db
@@ -26,14 +26,14 @@ export async function GET() {
       createdAt: apiTokens.createdAt,
     })
     .from(apiTokens)
-    .where(eq(apiTokens.userId, auth.admin.id))
+    .where(eq(apiTokens.userId, auth.user.id))
     .orderBy(desc(apiTokens.createdAt));
 
   return NextResponse.json({ tokens: list });
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const json = await request.json().catch(() => null);
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
   const [created] = await db
     .insert(apiTokens)
     .values({
-      userId: auth.admin.id,
+      userId: auth.user.id,
       name: parsed.data.name,
       tokenPrefix,
       tokenHash: sha256Hex(rawToken),

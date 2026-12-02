@@ -28,6 +28,7 @@ export const users = pgTable("users", {
 export const services = pgTable("services", {
   id: uuid("id").defaultRandom().primaryKey(),
   serviceId: text("service_id").notNull().unique(),
+  ownerId: text("owner_id").references(() => users.id, { onDelete: "set null" }),
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
   clientSecretHash: text("client_secret_hash"),

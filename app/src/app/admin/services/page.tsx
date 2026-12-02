@@ -1,28 +1,17 @@
-import { desc, eq, sql } from "drizzle-orm";
-import { db } from "@/db";
-import { roles, services, serviceUsers } from "@/db/schema";
+import { redirect } from "next/navigation";
 import { ServicesManager } from "@/components/services-manager";
+import { listServicesForUser } from "@/lib/services-query";
+import { getCurrentSessionUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function ServicesPage() {
-  const list = await db
-    .select({
-      id: services.id,
-      serviceId: services.serviceId,
-      name: services.name,
-      description: services.description,
-      isConfidential: sql<boolean>`${services.clientSecretHash} IS NOT NULL`,
-      redirectUris: services.redirectUris,
-      isActive: services.isActive,
-      userCount: sql<number>`count(distinct ${serviceUsers.userId})::int`,
-      roleCount: sql<number>`count(distinct ${roles.id})::int`,
-    })
-    .from(services)
-    .leftJoin(serviceUsers, eq(services.id, serviceUsers.serviceId))
-    .leftJoin(roles, eq(services.id, roles.serviceId))
-    .groupBy(services.id)
-    .orderBy(desc(services.createdAt));
+  const currentUser = await getCurrentSessionUser();
+  if (!currentUser || currentUser.isBanned) {
+    redirect("/login?return_to=%2Fadmin%2Fservices");
+  }
 
-  return <ServicesManager initialServices={list} />;
+  const list = await listServicesForUser(currentUser);
+
+  return <ServicesManager initialServices={list} isAdmin={currentUser.isAdmin} />;
 }

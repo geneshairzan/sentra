@@ -13,7 +13,7 @@ export default async function HomePage() {
     redirect("/login?return_to=%2Fadmin");
   }
 
-  if (user.isAdmin && !user.isBanned) {
+  if (!user.isBanned) {
     redirect("/admin");
   }
 
@@ -36,9 +36,7 @@ export default async function HomePage() {
           </div>
 
           <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-            {user.isBanned
-              ? "Your account has been disabled by an administrator."
-              : "This account does not have Admin permissions to configure Services."}
+            Your account has been disabled by an administrator.
           </p>
 
           <form action="/api/auth/logout" method="post" className="mt-6">

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminTokensPage() {
   const user = await getCurrentSessionUser();
-  if (!user || !user.isAdmin || user.isBanned) {
+  if (!user || user.isBanned) {
     redirect("/login?return_to=%2Fadmin%2Ftokens");
   }
 
@@ -29,6 +29,7 @@ export default async function AdminTokensPage() {
 
   return (
     <TokensManager
+      isAdmin={user.isAdmin}
       initialTokens={rows.map((r) => ({
         ...r,
         lastUsedAt: r.lastUsedAt ? r.lastUsedAt.toISOString() : null,

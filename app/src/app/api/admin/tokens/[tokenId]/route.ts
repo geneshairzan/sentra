@@ -2,13 +2,13 @@ import { and, eq, isNull } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { apiTokens } from "@/db/schema";
-import { withAdminAuth } from "@/lib/admin-api";
+import { withAuthenticatedUser } from "@/lib/admin-api";
 
 export async function DELETE(
   _request: NextRequest,
   context: { params: Promise<{ tokenId: string }> },
 ) {
-  const auth = await withAdminAuth();
+  const auth = await withAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
 
   const { tokenId } = await context.params;
@@ -18,7 +18,7 @@ export async function DELETE(
     .where(
       and(
         eq(apiTokens.id, tokenId),
-        eq(apiTokens.userId, auth.admin.id),
+        eq(apiTokens.userId, auth.user.id),
         isNull(apiTokens.revokedAt),
       ),
     )
