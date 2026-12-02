@@ -112,7 +112,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
               >
                 <FileCode2 className="h-4 w-4 text-zinc-500" />
-                API Docs (Swagger)
+                API Docs
               </a>
               <a
                 href="/docs"
@@ -121,7 +121,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
               >
                 <BookOpen className="h-4 w-4 text-zinc-500" />
-                Docs (MkDocs)
+                Docs
               </a>
             </div>
           </nav>
