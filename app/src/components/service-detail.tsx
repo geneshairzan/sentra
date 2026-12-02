@@ -240,34 +240,36 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
       <div>
         <Link
           href="/admin/services"
-          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Services
         </Link>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-semibold tracking-tight">{data.service.name}</h1>
-              <code className="rounded bg-zinc-800 px-2 py-0.5 font-mono text-xs text-zinc-300">
+              <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                {data.service.name}
+              </h1>
+              <code className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                 {data.service.serviceId}
               </code>
             </div>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
               Scoped subject format:{" "}
-              <code className="text-zinc-200">{`{auth_id}.${data.service.serviceId}`}</code>
+              <code className="text-zinc-800 dark:text-zinc-200">{`{auth_id}.${data.service.serviceId}`}</code>
             </p>
           </div>
           <button
             type="button"
             onClick={deleteService}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 hover:bg-red-500/10"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-600 hover:bg-red-500/10 dark:text-red-300"
           >
             <Trash2 className="h-3.5 w-3.5" /> Delete Service
           </button>
         </div>
       </div>
 
-      <div className="flex gap-2 border-b border-zinc-800 pb-2 text-sm">
+      <div className="flex gap-2 border-b border-zinc-200 pb-2 text-sm dark:border-zinc-800">
         {(
           [
             ["settings", "Settings & Integration"],
@@ -281,8 +283,8 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
             onClick={() => setTab(key)}
             className={`rounded-lg px-3.5 py-1.5 font-medium transition ${
               tab === key
-                ? "bg-zinc-800 text-white"
-                : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+                ? "bg-zinc-200 text-zinc-900 dark:bg-zinc-800 dark:text-white"
+                : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
             }`}
           >
             {label}
@@ -291,12 +293,12 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
       </div>
 
       {errorMsg && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
+        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-700 dark:text-red-200">
           {errorMsg}
         </div>
       )}
       {statusMsg && (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-200">
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-700 dark:text-emerald-200">
           {statusMsg}
         </div>
       )}
@@ -305,8 +307,10 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-amber-200">New Client Secret (shown once)</p>
-              <code className="mt-2 inline-block rounded bg-zinc-950 px-3 py-1.5 font-mono text-xs text-amber-100">
+              <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
+                New Client Secret (shown once)
+              </p>
+              <code className="mt-2 inline-block rounded bg-zinc-900 px-3 py-1.5 font-mono text-xs text-amber-200 dark:bg-zinc-950 dark:text-amber-100">
                 {newSecret}
               </code>
             </div>
@@ -317,7 +321,7 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                 setCopiedSecret(true);
                 setTimeout(() => setCopiedSecret(false), 1500);
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 px-2.5 py-1.5 text-xs text-amber-100"
+              className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 px-2.5 py-1.5 text-xs text-amber-900 dark:text-amber-100"
             >
               {copiedSecret ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copiedSecret ? "Copied" : "Copy"}
@@ -330,28 +334,34 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
         <div className="grid gap-6 lg:grid-cols-2">
           <form
             onSubmit={saveSettings}
-            className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6"
+            className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60"
           >
-            <h2 className="text-base font-medium">Realm Configuration</h2>
+            <h2 className="text-base font-medium text-zinc-900 dark:text-zinc-100">
+              Realm Configuration
+            </h2>
             <div>
-              <label className="mb-1 block text-xs text-zinc-400">Display Name</label>
+              <label className="mb-1 block text-xs text-zinc-600 dark:text-zinc-400">
+                Display Name
+              </label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-zinc-400">Description</label>
+              <label className="mb-1 block text-xs text-zinc-600 dark:text-zinc-400">
+                Description
+              </label>
               <input
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-zinc-400">
+              <label className="mb-1 block text-xs text-zinc-600 dark:text-zinc-400">
                 Redirect URIs (one per line)
               </label>
               <textarea
@@ -359,10 +369,10 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                 rows={4}
                 value={redirectUrisText}
                 onChange={(e) => setRedirectUrisText(e.target.value)}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
-            <label className="flex items-center gap-2 text-sm text-zinc-300">
+            <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
               <input
                 type="checkbox"
                 checked={isActive}
@@ -379,11 +389,13 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
           </form>
 
           <div className="space-y-6">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
-              <h2 className="text-base font-medium">Client Credentials Mode</h2>
-              <p className="mt-1 text-xs text-zinc-400">
+            <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+              <h2 className="text-base font-medium text-zinc-900 dark:text-zinc-100">
+                Client Credentials Mode
+              </h2>
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                 Current mode:{" "}
-                <strong className="text-zinc-200">
+                <strong className="text-zinc-900 dark:text-zinc-200">
                   {data.service.isConfidential
                     ? "Confidential (client_secret + PKCE)"
                     : "Public Client (PKCE only)"}
@@ -393,7 +405,7 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                 <button
                   type="button"
                   onClick={() => handleSecretAction("rotate")}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-1.5 text-xs text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   {data.service.isConfidential ? "Rotate Secret" : "Generate Client Secret"}
@@ -402,7 +414,7 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                   <button
                     type="button"
                     onClick={() => handleSecretAction("make_public")}
-                    className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-400 hover:bg-zinc-800"
+                    className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
                   >
                     Switch to Public PKCE
                   </button>
@@ -410,9 +422,11 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
-              <h2 className="text-base font-medium">Game Integration Snippet</h2>
-              <pre className="mt-3 overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-[11px] text-zinc-300">
+            <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+              <h2 className="text-base font-medium text-zinc-900 dark:text-zinc-100">
+                Game Integration Snippet
+              </h2>
+              <pre className="mt-3 overflow-x-auto rounded-lg border border-zinc-200 bg-zinc-50 p-3 font-mono text-[11px] text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
 {`GET ${data.issuer}/oauth/authorize
   ?response_type=code
   &client_id=${data.service.serviceId}
@@ -429,25 +443,25 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
 
       {tab === "rbac" && (
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
-            <h2 className="text-base font-medium">Permissions</h2>
+          <div className="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+            <h2 className="text-base font-medium text-zinc-900 dark:text-zinc-100">Permissions</h2>
             <form onSubmit={createPermission} className="space-y-2.5">
               <input
                 required
                 value={permName}
                 onChange={(e) => setPermName(e.target.value.toLowerCase())}
                 placeholder="e.g. match:join or chat:ban"
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 font-mono text-xs"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-mono text-xs text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
               <input
                 value={permDesc}
                 onChange={(e) => setPermDesc(e.target.value)}
                 placeholder="Optional description"
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700"
+                className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Permission
               </button>
@@ -460,10 +474,12 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                 data.permissions.map((perm) => (
                   <div
                     key={perm.id}
-                    className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2"
+                    className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-950/70"
                   >
                     <div>
-                      <p className="font-mono text-xs text-zinc-200">{perm.name}</p>
+                      <p className="font-mono text-xs text-zinc-800 dark:text-zinc-200">
+                        {perm.name}
+                      </p>
                       {perm.description && (
                         <p className="text-[11px] text-zinc-500">{perm.description}</p>
                       )}
@@ -471,7 +487,7 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                     <button
                       type="button"
                       onClick={() => deletePermission(perm.id)}
-                      className="text-zinc-500 hover:text-red-400"
+                      className="text-zinc-400 hover:text-red-500 dark:text-zinc-500 dark:hover:text-red-400"
                       aria-label={`Delete permission ${perm.name}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -482,24 +498,24 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
             </div>
           </div>
 
-          <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 lg:col-span-2">
-            <h2 className="text-base font-medium">Roles</h2>
+          <div className="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60 lg:col-span-2">
+            <h2 className="text-base font-medium text-zinc-900 dark:text-zinc-100">Roles</h2>
             <form onSubmit={createRole} className="grid gap-2.5 sm:grid-cols-3">
               <input
                 required
                 value={roleName}
                 onChange={(e) => setRoleName(e.target.value.toLowerCase())}
                 placeholder="Role name (e.g. moderator)"
-                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 font-mono text-xs"
+                className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-mono text-xs text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
               <input
                 value={roleDesc}
                 onChange={(e) => setRoleDesc(e.target.value)}
                 placeholder="Description"
-                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs"
+                className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
               <div className="flex items-center justify-between gap-2">
-                <label className="flex items-center gap-1.5 text-xs text-zinc-300">
+                <label className="flex items-center gap-1.5 text-xs text-zinc-700 dark:text-zinc-300">
                   <input
                     type="checkbox"
                     checked={roleDefault}
@@ -520,21 +536,21 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
               {data.roles.map((role) => (
                 <div
                   key={role.id}
-                  className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4"
+                  className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/70"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-medium text-zinc-100">
+                      <span className="font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100">
                         {role.name}
                       </span>
                       {role.isDefault && (
-                        <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-medium text-indigo-300">
+                        <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-medium text-indigo-700 dark:text-indigo-300">
                           Auto-assigned on first login
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-3">
-                      <label className="flex items-center gap-1.5 text-xs text-zinc-400">
+                      <label className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
                         <input
                           type="checkbox"
                           checked={role.isDefault}
@@ -545,7 +561,7 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                       <button
                         type="button"
                         onClick={() => deleteRole(role.id)}
-                        className="text-zinc-500 hover:text-red-400"
+                        className="text-zinc-400 hover:text-red-500 dark:text-zinc-500 dark:hover:text-red-400"
                         aria-label={`Delete role ${role.name}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -567,8 +583,8 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                             onClick={() => toggleRolePermission(role.id, perm.id, checked)}
                             className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${
                               checked
-                                ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200"
-                                : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700"
+                                ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-700 dark:text-indigo-200"
+                                : "border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700"
                             }`}
                           >
                             {checked ? "✓ " : "+ "}
@@ -586,14 +602,14 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
       )}
 
       {tab === "members" && (
-        <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/60">
+        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
           {data.members.length === 0 ? (
-            <p className="p-8 text-center text-sm text-zinc-400">
+            <p className="p-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
               No Users have signed into this Service yet.
             </p>
           ) : (
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-zinc-800 text-xs text-zinc-400">
+              <thead className="border-b border-zinc-200 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
                 <tr>
                   <th className="px-4 py-3 font-medium">User</th>
                   <th className="px-4 py-3 font-medium">Scoped Subject (`sub`)</th>
@@ -601,19 +617,19 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                   <th className="px-4 py-3 font-medium text-right">Service Access</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/80">
+              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/80">
                 {data.members.map((member) => (
                   <tr key={member.userId}>
                     <td className="px-4 py-3">
                       <Link
                         href={`/admin/users/${member.userId}`}
-                        className="font-medium text-zinc-100 hover:text-indigo-300"
+                        className="font-medium text-zinc-900 hover:text-indigo-600 dark:text-zinc-100 dark:hover:text-indigo-300"
                       >
                         {member.name}
                       </Link>
-                      <p className="text-xs text-zinc-400">{member.email}</p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">{member.email}</p>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-zinc-300">
+                    <td className="px-4 py-3 font-mono text-xs text-zinc-700 dark:text-zinc-300">
                       {member.scopedSub}
                     </td>
                     <td className="px-4 py-3">
@@ -629,8 +645,8 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                               }
                               className={`rounded border px-2 py-0.5 font-mono text-[11px] transition ${
                                 assigned
-                                  ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200"
-                                  : "border-zinc-800 bg-zinc-950 text-zinc-500 hover:border-zinc-700"
+                                  ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-700 dark:text-indigo-200"
+                                  : "border-zinc-300 bg-zinc-50 text-zinc-500 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-700"
                               }`}
                             >
                               {role.name}
@@ -645,8 +661,8 @@ export function ServiceDetail({ initial }: { initial: ServiceDetailData }) {
                         onClick={() => toggleMemberBan(member.userId, member.isServiceBanned)}
                         className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
                           member.isServiceBanned
-                            ? "bg-red-500/20 text-red-200 hover:bg-red-500/30"
-                            : "bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                            ? "bg-red-500/15 text-red-700 hover:bg-red-500/25 dark:bg-red-500/20 dark:text-red-200 dark:hover:bg-red-500/30"
+                            : "bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300"
                         }`}
                       >
                         {member.isServiceBanned ? "Banned (Unban)" : "Allowed (Ban)"}

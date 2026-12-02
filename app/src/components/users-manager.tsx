@@ -82,8 +82,10 @@ export function UsersManager({ initialUsers }: { initialUsers: UserRow[] }) {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+            Users
+          </h1>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             Google-authenticated & local accounts, global bans, and per-Service RBAC assignments.
           </p>
         </div>
@@ -91,18 +93,18 @@ export function UsersManager({ initialUsers }: { initialUsers: UserRow[] }) {
         <div className="flex flex-wrap items-center gap-3">
           <form onSubmit={handleSearch} className="flex gap-2">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-zinc-500" />
+              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-zinc-400 dark:text-zinc-500" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search name, username, email..."
-                className="w-60 rounded-lg border border-zinc-700 bg-zinc-950 py-2 pr-3 pl-9 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-60 rounded-lg border border-zinc-300 bg-white py-2 pr-3 pl-9 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="rounded-lg border border-zinc-700 px-3.5 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+              className="rounded-lg border border-zinc-300 px-3.5 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               {loading ? "..." : "Search"}
             </button>
@@ -121,40 +123,46 @@ export function UsersManager({ initialUsers }: { initialUsers: UserRow[] }) {
       {showCreate && (
         <form
           onSubmit={handleCreateUser}
-          className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/70 p-6"
+          className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/70"
         >
-          <h2 className="text-base font-medium">Create User Account</h2>
+          <h2 className="text-base font-medium text-zinc-900 dark:text-zinc-100">
+            Create User Account
+          </h2>
           {createError && (
-            <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+            <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-200">
               {createError}
             </p>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">Username</label>
+              <label className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                Username
+              </label>
               <input
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value.toLowerCase())}
                 placeholder="alice"
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">Display Name</label>
+              <label className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                Display Name
+              </label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Alice"
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">
+              <label className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 Email (optional — defaults to {"{username}@sentra.local"})
               </label>
               <input
@@ -162,12 +170,12 @@ export function UsersManager({ initialUsers }: { initialUsers: UserRow[] }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="alice@example.com"
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">
+              <label className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 Password (min 6 chars)
               </label>
               <input
@@ -177,17 +185,17 @@ export function UsersManager({ initialUsers }: { initialUsers: UserRow[] }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-zinc-300">
+          <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
             <input
               type="checkbox"
               checked={isAdmin}
               onChange={(e) => setIsAdmin(e.target.checked)}
-              className="rounded border-zinc-700 bg-zinc-950"
+              className="rounded border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950"
             />
             Grant Admin privileges (can manage Services, Users, and RBAC)
           </label>
@@ -196,7 +204,7 @@ export function UsersManager({ initialUsers }: { initialUsers: UserRow[] }) {
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+              className="rounded-lg border border-zinc-300 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>
@@ -211,12 +219,14 @@ export function UsersManager({ initialUsers }: { initialUsers: UserRow[] }) {
         </form>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/60">
+      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
         {users.length === 0 ? (
-          <p className="p-8 text-center text-sm text-zinc-400">No matching users found.</p>
+          <p className="p-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
+            No matching users found.
+          </p>
         ) : (
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-zinc-800 text-xs text-zinc-400">
+            <thead className="border-b border-zinc-200 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
               <tr>
                 <th className="px-4 py-3 font-medium">User</th>
                 <th className="px-4 py-3 font-medium">auth_id</th>
@@ -225,9 +235,9 @@ export function UsersManager({ initialUsers }: { initialUsers: UserRow[] }) {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/80">
+            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/80">
               {users.map((u) => (
-                <tr key={u.id} className="hover:bg-zinc-900/80">
+                <tr key={u.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/80">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       {u.avatarUrl ? (
@@ -235,45 +245,49 @@ export function UsersManager({ initialUsers }: { initialUsers: UserRow[] }) {
                         <img
                           src={u.avatarUrl}
                           alt={u.name}
-                          className="h-8 w-8 rounded-full border border-zinc-700"
+                          className="h-8 w-8 rounded-full border border-zinc-300 dark:border-zinc-700"
                         />
                       ) : (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-800 text-xs font-medium">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-200 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                           {u.name.slice(0, 2).toUpperCase()}
                         </div>
                       )}
                       <div>
                         <div className="flex items-center gap-2">
-                          <p className="font-medium text-zinc-100">{u.name}</p>
+                          <p className="font-medium text-zinc-900 dark:text-zinc-100">{u.name}</p>
                           {u.username && (
-                            <code className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[11px] text-zinc-300">
+                            <code className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                               @{u.username}
                             </code>
                           )}
                         </div>
-                        <p className="text-xs text-zinc-400">{u.email}</p>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400">{u.email}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-zinc-400">{u.id}</td>
-                  <td className="px-4 py-3 text-xs text-zinc-300">{u.serviceCount}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                    {u.id}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-zinc-700 dark:text-zinc-300">
+                    {u.serviceCount}
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1.5">
                       {u.isAdmin && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2 py-0.5 text-[11px] font-medium text-indigo-300">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
                           <ShieldCheck className="h-3 w-3" /> Admin
                         </span>
                       )}
                       {u.isDefaultBootstrap && (
-                        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+                        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">
                           Default Bootstrap
                         </span>
                       )}
                       <span
                         className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                           u.isBanned
-                            ? "bg-red-500/20 text-red-300"
-                            : "bg-emerald-500/15 text-emerald-300"
+                            ? "bg-red-500/20 text-red-700 dark:text-red-300"
+                            : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                         }`}
                       >
                         {u.isBanned ? "Banned" : "Active"}
@@ -283,7 +297,7 @@ export function UsersManager({ initialUsers }: { initialUsers: UserRow[] }) {
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={`/admin/users/${u.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 hover:text-indigo-300"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
                     >
                       Manage <ArrowRight className="h-3.5 w-3.5" />
                     </Link>

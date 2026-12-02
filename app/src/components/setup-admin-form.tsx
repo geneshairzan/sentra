@@ -47,34 +47,40 @@ export function SetupAdminForm({ defaultUsername }: { defaultUsername: string })
 
   return (
     <div className="mx-auto max-w-lg py-6">
-      <div className="rounded-2xl border border-amber-500/30 bg-zinc-900/80 p-8 shadow-xl">
+      <div className="rounded-2xl border border-amber-500/30 bg-white p-8 shadow-xl dark:bg-zinc-900/80">
         <div className="mb-5 flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-500 dark:text-amber-400">
             <ShieldAlert className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold">Create Permanent Admin Account</h1>
-            <p className="mt-1 text-sm text-zinc-400">
+            <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              Create Permanent Admin Account
+            </h1>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
               You signed in with the bootstrap{" "}
-              <code className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-amber-200">
+              <code className="rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-amber-800 dark:bg-zinc-800 dark:text-amber-200">
                 {defaultUsername}
               </code>{" "}
               account. Create your real Admin account below — SENTRA will automatically disable{" "}
-              <code className="text-zinc-300">{defaultUsername}</code> and switch your session.
+              <code className="text-zinc-800 dark:text-zinc-300">{defaultUsername}</code> and switch
+              your session.
             </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-200">
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-200">
               {error}
             </div>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="setup-username" className="mb-1 block text-xs font-medium text-zinc-400">
+              <label
+                htmlFor="setup-username"
+                className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+              >
                 New Username
               </label>
               <input
@@ -83,12 +89,15 @@ export function SetupAdminForm({ defaultUsername }: { defaultUsername: string })
                 value={username}
                 onChange={(e) => setUsername(e.target.value.toLowerCase())}
                 placeholder="genesha"
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 font-mono text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 font-mono text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
 
             <div>
-              <label htmlFor="setup-name" className="mb-1 block text-xs font-medium text-zinc-400">
+              <label
+                htmlFor="setup-name"
+                className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+              >
                 Display Name
               </label>
               <input
@@ -97,13 +106,16 @@ export function SetupAdminForm({ defaultUsername }: { defaultUsername: string })
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Genesha"
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="setup-email" className="mb-1 block text-xs font-medium text-zinc-400">
+            <label
+              htmlFor="setup-email"
+              className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+            >
               Email (optional — defaults to {"{username}@sentra.local"})
             </label>
             <input
@@ -112,12 +124,15 @@ export function SetupAdminForm({ defaultUsername }: { defaultUsername: string })
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
             />
           </div>
 
           <div>
-            <label htmlFor="setup-password" className="mb-1 block text-xs font-medium text-zinc-400">
+            <label
+              htmlFor="setup-password"
+              className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+            >
               Password (min 6 characters)
             </label>
             <input
@@ -128,12 +143,15 @@ export function SetupAdminForm({ defaultUsername }: { defaultUsername: string })
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Choose a strong password"
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
             />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <Link href="/admin?skip=1" className="text-xs text-zinc-500 hover:text-zinc-300">
+            <Link
+              href="/admin?skip=1"
+              className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300"
+            >
               Skip for now
             </Link>
             <button

@@ -1,12 +1,82 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light;
+}
+
+:root.dark {
   color-scheme: dark;
 }
 
 body {
-  background-color: #09090b;
-  color: #f4f4f5;
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
+}
+
+@keyframes sentra-pulse-orb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.48;
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.16);
+    opacity: 0.82;
+  }
+}
+
+@keyframes sentra-pulse-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.84);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.18;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.24);
+    opacity: 0;
+  }
+}
+
+@keyframes sentra-glow-breathe {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 0.65;
+  }
+}
+
+.animate-sentra-orb {
+  animation: sentra-pulse-orb 8s ease-in-out infinite;
+}
+
+.animate-sentra-orb-slow {
+  animation: sentra-pulse-orb 11s ease-in-out infinite;
+}
+
+.animate-sentra-ring {
+  animation: sentra-pulse-ring 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-sentra-breathe {
+  animation: sentra-glow-breathe 6.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sentra-orb,
+  .animate-sentra-orb-slow,
+  .animate-sentra-ring,
+  .animate-sentra-breathe {
+    animation: none;
+  }
 }

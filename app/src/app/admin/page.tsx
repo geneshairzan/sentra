@@ -40,8 +40,10 @@ export default async function AdminOverviewPage({
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
-        <p className="mt-1 text-sm text-zinc-400">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          Overview
+        </h1>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           Central authentication realm summary and OIDC endpoints.
         </p>
       </div>
@@ -49,34 +51,46 @@ export default async function AdminOverviewPage({
       <div className="grid gap-4 sm:grid-cols-3">
         <Link
           href="/admin/services"
-          className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 transition hover:border-zinc-700"
+          className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
         >
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">Services</p>
-          <p className="mt-2 text-3xl font-semibold">{svcCounts[0]?.total ?? 0}</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Services
+          </p>
+          <p className="mt-2 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">
+            {svcCounts[0]?.total ?? 0}
+          </p>
           <p className="mt-1 text-xs text-zinc-500">{svcCounts[0]?.active ?? 0} active realms</p>
         </Link>
 
         <Link
           href="/admin/users"
-          className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 transition hover:border-zinc-700"
+          className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
         >
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">Users</p>
-          <p className="mt-2 text-3xl font-semibold">{userCounts[0]?.total ?? 0}</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Users
+          </p>
+          <p className="mt-2 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">
+            {userCounts[0]?.total ?? 0}
+          </p>
           <p className="mt-1 text-xs text-zinc-500">{userCounts[0]?.banned ?? 0} globally banned</p>
         </Link>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
-          <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+        <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
             Service Enrollments
           </p>
-          <p className="mt-2 text-3xl font-semibold">{membershipCount[0]?.total ?? 0}</p>
+          <p className="mt-2 text-3xl font-semibold text-zinc-900 dark:text-zinc-100">
+            {membershipCount[0]?.total ?? 0}
+          </p>
           <p className="mt-1 text-xs text-zinc-500">Total User × Service links</p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
-        <h2 className="text-base font-medium">OIDC / OAuth 2.0 Endpoints</h2>
-        <p className="mt-1 text-xs text-zinc-400">
+      <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+        <h2 className="text-base font-medium text-zinc-900 dark:text-zinc-100">
+          OIDC / OAuth 2.0 Endpoints
+        </h2>
+        <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
           Use these endpoints in your games or OIDC client libraries.
         </p>
 
@@ -89,9 +103,14 @@ export default async function AdminOverviewPage({
             ["Token", `${issuer}/oauth/token`],
             ["UserInfo", `${issuer}/oauth/userinfo`],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-lg border border-zinc-800 bg-zinc-950/70 px-3.5 py-2.5">
+            <div
+              key={label}
+              className="rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/70"
+            >
               <dt className="text-xs text-zinc-500">{label}</dt>
-              <dd className="mt-0.5 truncate font-mono text-xs text-zinc-200">{value}</dd>
+              <dd className="mt-0.5 truncate font-mono text-xs text-zinc-800 dark:text-zinc-200">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>
