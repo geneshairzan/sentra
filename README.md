@@ -61,7 +61,7 @@ Test right now against the free public sandbox at **[`auth.smartitechnology.com`
 
 - **Hosted Docs:** [`/docs`](https://auth.smartitechnology.com/docs) · **Swagger UI:** [`/api/docs`](https://auth.smartitechnology.com/api/docs)
 - **OIDC Discovery:** [`/.well-known/openid-configuration`](https://auth.smartitechnology.com/.well-known/openid-configuration) · **JWKS:** [`/.well-known/jwks.json`](https://auth.smartitechnology.com/.well-known/jwks.json)
-- **Example Clients:** [`test_app`](./test_app) (PKCE) & [`test_app_2`](./test_app_2) (Seamless Google Sign-In)
+- **Example Clients:** [`_test/test_app`](./_test/test_app) (PKCE) & [`_test/test_app_2`](./_test/test_app_2) (Seamless Google Sign-In)
 
 > [!TIP]
 > Self-host in production for full control over your users and signing keys.
