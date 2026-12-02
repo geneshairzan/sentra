@@ -69,6 +69,9 @@ export async function GET(
     if (!html.includes("<base ")) {
       html = html.replace("<head>", `<head>\n  <base href="${baseHref}" />`);
     }
+    if (!rel) {
+      html = html.replace('"base": "."', '"base": "/docs/"').replace('"base":"."', '"base":"/docs/"');
+    }
     return new NextResponse(html, {
       status: 200,
       headers: {
