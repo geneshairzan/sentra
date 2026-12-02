@@ -1,5 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { cleanEnv } from "@/lib/env";
 import * as schema from "./schema";
 
 const globalForDb = globalThis as unknown as {
@@ -7,7 +8,7 @@ const globalForDb = globalThis as unknown as {
 };
 
 function getDatabaseUrl(): string {
-  const url = process.env.DATABASE_URL;
+  const url = cleanEnv(process.env.DATABASE_URL);
   if (!url) {
     throw new Error("DATABASE_URL environment variable is required");
   }

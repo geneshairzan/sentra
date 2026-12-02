@@ -10,6 +10,17 @@ try {
   // .env is optional when env vars are injected by the runtime (e.g., Dokploy)
 }
 
+function cleanEnv(value) {
+  const trimmed = (value || "").trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 function hashPassword(secret) {
   const salt = randomBytes(16).toString("hex");
   const derived = scryptSync(secret, salt, 64).toString("hex");
@@ -66,7 +77,7 @@ async function seedDefaultAdmin(pool) {
 }
 
 async function main() {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = cleanEnv(process.env.DATABASE_URL);
   if (!connectionString) {
     throw new Error("DATABASE_URL environment variable is required");
   }

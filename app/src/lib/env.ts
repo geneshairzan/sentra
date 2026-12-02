@@ -1,21 +1,32 @@
+export function cleanEnv(value: string | undefined): string {
+  const trimmed = value?.trim() ?? "";
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 function normalizePem(value: string): string {
-  return value.replace(/\\n/g, "\n").trim();
+  return cleanEnv(value).replace(/\\n/g, "\n").trim();
 }
 
 export function getIssuerUrl(requestOrigin?: string): string {
-  const configured = process.env.AUTH_ISSUER_URL?.trim();
+  const configured = cleanEnv(process.env.AUTH_ISSUER_URL);
   if (configured) {
     return configured.replace(/\/+$/, "");
   }
   if (requestOrigin) {
     return requestOrigin.replace(/\/+$/, "");
   }
-  const port = process.env.PORT?.trim() || "3000";
+  const port = cleanEnv(process.env.PORT) || "3000";
   return `http://localhost:${port}`;
 }
 
 export function getSessionSecret(): string {
-  const secret = process.env.SESSION_SECRET?.trim();
+  const secret = cleanEnv(process.env.SESSION_SECRET);
   if (secret && secret.length >= 16) {
     return secret;
   }
@@ -26,7 +37,7 @@ export function getSessionSecret(): string {
 }
 
 export function getAdminEmails(): Set<string> {
-  const raw = process.env.ADMIN_EMAILS ?? "";
+  const raw = cleanEnv(process.env.ADMIN_EMAILS);
   return new Set(
     raw
       .split(",")
@@ -40,9 +51,9 @@ export function getJwtKeyConfig(): {
   privateKeyPem: string | null;
   publicKeyPem: string | null;
 } {
-  const kid = process.env.JWT_KEY_ID?.trim() || "cga-key-1";
-  const priv = process.env.JWT_PRIVATE_KEY?.trim();
-  const pub = process.env.JWT_PUBLIC_KEY?.trim();
+  const kid = cleanEnv(process.env.JWT_KEY_ID) || "cga-key-1";
+  const priv = cleanEnv(process.env.JWT_PRIVATE_KEY);
+  const pub = cleanEnv(process.env.JWT_PUBLIC_KEY);
   return {
     kid,
     privateKeyPem: priv ? normalizePem(priv) : null,
