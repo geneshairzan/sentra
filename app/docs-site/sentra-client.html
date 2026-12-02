@@ -358,6 +358,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#seamless-google-sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seamless Google Sign-In
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Seamless Google Sign-In">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flow-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flow Diagram
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-authorization-url" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example Authorization URL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#behavior-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Behavior Notes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#4-token-exchange-post-oauthtoken" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -743,6 +793,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#seamless-google-sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seamless Google Sign-In
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Seamless Google Sign-In">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flow-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flow Diagram
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-authorization-url" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example Authorization URL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#behavior-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Behavior Notes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#4-token-exchange-post-oauthtoken" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -970,6 +1070,55 @@
 <ul>
 <li>Authorization codes expire in <strong>5 minutes</strong> and are single-use.</li>
 <li>If the User is globally banned or banned on this Service, login is denied on SENTRA's login screen.</li>
+</ul>
+<hr />
+<h2 id="seamless-google-sign-in">Seamless Google Sign-In</h2>
+<p>If your app has its own <strong>"Continue with Google"</strong> button and you want to skip SENTRA's <code>/login</code> screen, pass <code>provider=google</code> to <code>GET /oauth/authorize</code>.</p>
+<h3 id="flow-diagram">Flow Diagram</h3>
+<pre><code class="language-text">Your App                  SENTRA                         Google
+   |                         |                             |
+   | 1. GET /oauth/authorize |                             |
+   |    ?...&amp;provider=google |                             |
+   |------------------------&gt;|                             |
+   |                         | (already has SSO session?)  |
+   |                         |-- Yes --&gt; 302 redirect_uri  |
+   |                         |           ?code=...&amp;state=  |
+   |                         |                             |
+   |                         | 2. No session:              |
+   |                         |    302 /api/auth/google     |
+   |                         |    -&gt; Google OAuth          |
+   |                         |----------------------------&gt;|
+   |                         |                             |
+   |                         | 3. Google callback          |
+   |                         |    /api/auth/google/callback|
+   |                         |&lt;----------------------------|
+   |                         |                             |
+   | 4. 302 redirect_uri     | (sets SSO cookie, enrolls   |
+   |    ?code=...&amp;state=...  |  user, issues auth code)    |
+   |&lt;------------------------|                             |
+   |                         |                             |
+   | 5. POST /oauth/token    |                             |
+   |------------------------&gt;|                             |
+   | 6. JWTs + refresh_token |                             |
+   |&lt;------------------------|                             |
+</code></pre>
+<h3 id="example-authorization-url">Example Authorization URL</h3>
+<pre><code class="language-http">GET https://auth.smartitechnology.com/oauth/authorize
+  ?response_type=code
+  &amp;client_id=my-app
+  &amp;redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback
+  &amp;scope=openid%20profile%20email
+  &amp;state=random_csrf_state
+  &amp;code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+  &amp;code_challenge_method=S256
+  &amp;provider=google
+</code></pre>
+<h3 id="behavior-notes">Behavior Notes</h3>
+<ul>
+<li><strong>Prerequisites:</strong> Google SSO must be enabled in <strong>Admin → Settings</strong> (<code>/admin/settings</code>). Only SENTRA's callback (<code>/api/auth/google/callback</code>) needs to be registered in Google Cloud Console; your custom apps only register their <code>redirect_uri</code> in SENTRA.</li>
+<li><strong>Existing session:</strong> If the user already holds a valid SENTRA SSO cookie, <code>provider=google</code> skips the Google prompt and redirects immediately back to your <code>redirect_uri</code> with <code>code</code>.</li>
+<li><strong>Upfront validation:</strong> SENTRA validates <code>client_id</code>, <code>redirect_uri</code>, <code>response_type</code>, and PKCE before redirecting to Google.</li>
+<li><strong>Fallback:</strong> If Google SSO is disabled, SENTRA redirects to <code>/login?error=google_not_configured</code> while preserving the authorization request.</li>
 </ul>
 <hr />
 <h2 id="4-token-exchange-post-oauthtoken">4. Token Exchange (<code>POST /oauth/token</code>)</h2>

@@ -12,6 +12,7 @@ It provides:
 ## Quick Links
 
 - **Client Integration Contract:** [SENTRA Client Contract](./sentra-client.md)
+- **Seamless Google Sign-In:** [Direct Google IdP Flow (`provider=google`)](./sentra-client.md#seamless-google-sign-in)
 - **Operator Guide:** [Admin Console Guide](./admin-guide.md)
 - **Interactive API Reference (Swagger):** [`/api/docs`](/api/docs)
 - **System Architecture:** [Architecture](./ARCHITECTURE.md)

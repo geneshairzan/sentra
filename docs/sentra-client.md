@@ -75,6 +75,64 @@ On success, SENTRA auto-enrolls the **User** into the **Service** (assigning def
 
 ---
 
+## Seamless Google Sign-In
+
+If your app has its own **"Continue with Google"** button and you want to skip SENTRA's `/login` screen, pass `provider=google` to `GET /oauth/authorize`.
+
+### Flow Diagram
+
+```text
+Your App                  SENTRA                         Google
+   |                         |                             |
+   | 1. GET /oauth/authorize |                             |
+   |    ?...&provider=google |                             |
+   |------------------------>|                             |
+   |                         | (already has SSO session?)  |
+   |                         |-- Yes --> 302 redirect_uri  |
+   |                         |           ?code=...&state=  |
+   |                         |                             |
+   |                         | 2. No session:              |
+   |                         |    302 /api/auth/google     |
+   |                         |    -> Google OAuth          |
+   |                         |---------------------------->|
+   |                         |                             |
+   |                         | 3. Google callback          |
+   |                         |    /api/auth/google/callback|
+   |                         |<----------------------------|
+   |                         |                             |
+   | 4. 302 redirect_uri     | (sets SSO cookie, enrolls   |
+   |    ?code=...&state=...  |  user, issues auth code)    |
+   |<------------------------|                             |
+   |                         |                             |
+   | 5. POST /oauth/token    |                             |
+   |------------------------>|                             |
+   | 6. JWTs + refresh_token |                             |
+   |<------------------------|                             |
+```
+
+### Example Authorization URL
+
+```http
+GET https://auth.smartitechnology.com/oauth/authorize
+  ?response_type=code
+  &client_id=my-app
+  &redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback
+  &scope=openid%20profile%20email
+  &state=random_csrf_state
+  &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+  &code_challenge_method=S256
+  &provider=google
+```
+
+### Behavior Notes
+
+- **Prerequisites:** Google SSO must be enabled in **Admin → Settings** (`/admin/settings`). Only SENTRA's callback (`/api/auth/google/callback`) needs to be registered in Google Cloud Console; your custom apps only register their `redirect_uri` in SENTRA.
+- **Existing session:** If the user already holds a valid SENTRA SSO cookie, `provider=google` skips the Google prompt and redirects immediately back to your `redirect_uri` with `code`.
+- **Upfront validation:** SENTRA validates `client_id`, `redirect_uri`, `response_type`, and PKCE before redirecting to Google.
+- **Fallback:** If Google SSO is disabled, SENTRA redirects to `/login?error=google_not_configured` while preserving the authorization request.
+
+---
+
 ## 4. Token Exchange (`POST /oauth/token`)
 
 Accepts `application/x-www-form-urlencoded` or `application/json`. CORS is enabled (`*`).
