@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
     const verifyUrl = `${issuer}/api/auth/verify-email?token=${encodeURIComponent(rawToken)}`;
 
     try {
-      await sendVerificationEmail({ to: email, name, verifyUrl });
+      await sendVerificationEmail({ to: email, name, verifyUrl, issuerUrl: issuer });
     } catch (error) {
       console.error("[signup] Failed to send verification email:", error);
       return NextResponse.json(

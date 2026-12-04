@@ -12,6 +12,72 @@ export type ServiceRecord = typeof services.$inferSelect;
 const uuidSchema = z.string().uuid();
 
 /**
+ * Resolves a raw personal API token (`snt_...`) to its owner.
+ * Rejects unknown, revoked, expired, or globally banned tokens and updates `lastUsedAt`.
+ */
+export async function authenticateApiToken(
+  rawTokenInput: string,
+): Promise<
+  | { user: SessionUser; tokenId: string; errorResponse?: never }
+  | { user?: never; tokenId?: never; errorResponse: NextResponse }
+> {
+  const rawToken = rawTokenInput.trim();
+  if (!rawToken) {
+    return { errorResponse: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  }
+
+  const now = new Date();
+  const rows = await db
+    .select({
+      tokenId: apiTokens.id,
+      user: users,
+    })
+    .from(apiTokens)
+    .innerJoin(users, eq(apiTokens.userId, users.id))
+    .where(
+      and(
+        eq(apiTokens.tokenHash, sha256Hex(rawToken)),
+        isNull(apiTokens.revokedAt),
+        or(isNull(apiTokens.expiresAt), gt(apiTokens.expiresAt, now)),
+      ),
+    )
+    .limit(1);
+
+  const match = rows[0];
+  if (!match) {
+    return { errorResponse: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  }
+  if (match.user.isBanned) {
+    return { errorResponse: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
+  }
+
+  await db.update(apiTokens).set({ lastUsedAt: now }).where(eq(apiTokens.id, match.tokenId));
+
+  return { user: match.user, tokenId: match.tokenId };
+}
+
+/**
+ * Authenticates a request carrying ONLY a personal API token (`Bearer snt_...`).
+ * Session cookies are not accepted.
+ */
+export async function withApiToken(): Promise<
+  | { user: SessionUser; tokenId: string; errorResponse?: never }
+  | { user?: never; tokenId?: never; errorResponse: NextResponse }
+> {
+  const headerStore = await headers();
+  const authHeader = headerStore.get("authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    return {
+      errorResponse: NextResponse.json(
+        { error: "Missing API token. Send Authorization: Bearer snt_..." },
+        { status: 401 },
+      ),
+    };
+  }
+  return authenticateApiToken(authHeader.slice(7));
+}
+
+/**
  * Authenticates a console user or personal API token (`Bearer snt_...`).
  * Rejects unauthenticated or globally banned accounts.
  */
@@ -22,42 +88,9 @@ export async function withAuthenticatedUser(): Promise<
   const authHeader = headerStore.get("authorization");
 
   if (authHeader?.startsWith("Bearer ")) {
-    const rawToken = authHeader.slice(7).trim();
-    if (!rawToken) {
-      return { errorResponse: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
-    }
-
-    const now = new Date();
-    const rows = await db
-      .select({
-        tokenId: apiTokens.id,
-        user: users,
-      })
-      .from(apiTokens)
-      .innerJoin(users, eq(apiTokens.userId, users.id))
-      .where(
-        and(
-          eq(apiTokens.tokenHash, sha256Hex(rawToken)),
-          isNull(apiTokens.revokedAt),
-          or(isNull(apiTokens.expiresAt), gt(apiTokens.expiresAt, now)),
-        ),
-      )
-      .limit(1);
-
-    const match = rows[0];
-    if (!match) {
-      return { errorResponse: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
-    }
-    if (match.user.isBanned) {
-      return { errorResponse: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
-    }
-
-    await db
-      .update(apiTokens)
-      .set({ lastUsedAt: now })
-      .where(eq(apiTokens.id, match.tokenId));
-
-    return { user: match.user };
+    const result = await authenticateApiToken(authHeader.slice(7));
+    if (result.errorResponse) return result;
+    return { user: result.user };
   }
 
   const user = await getCurrentSessionUser();

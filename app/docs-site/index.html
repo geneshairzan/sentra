@@ -331,6 +331,33 @@
   
   
     <li class="md-nav__item">
+      <a href="email-proxy.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Email Proxy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="admin-guide.html" class="md-nav__link">
         
   
@@ -425,10 +452,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
             
   
   
@@ -446,8 +473,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -590,6 +617,7 @@
 <p>It provides:</p>
 <ul>
 <li><strong>Google SSO + Username/Password</strong> authentication (with optional SMTP email verification on signup)</li>
+<li><strong>Email Proxy</strong> — Services send OTP and email verification emails through SENTRA SMTP using fixed SENTRA templates (<a href="email-proxy.html">guide</a>)</li>
 <li><strong>Service Realms</strong> — each registered game/app is an isolated <strong>Service</strong> (<code>service_id</code>)</li>
 <li><strong>Scoped Player Subject</strong> — every token emits <code>sub = "{auth_id}.{service_id}"</code> mapped back to one central <strong>User</strong></li>
 <li><strong>Per-Service RBAC</strong> — define <strong>Roles</strong> and <strong>Permissions</strong> per Service and receive them in signed RS256 JWTs (<code>/.well-known/jwks.json</code>)</li>

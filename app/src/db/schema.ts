@@ -1,5 +1,6 @@
 import {
   boolean,
+  index,
   pgTable,
   primaryKey,
   text,
@@ -200,3 +201,28 @@ export const apiTokens = pgTable("api_tokens", {
   revokedAt: timestamp("revoked_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Audit + rate-limit log for the Email Proxy (`POST /api/email/send`).
+ * Stores only a SHA-256 hash of the recipient address, never the address itself.
+ */
+export const emailSendLog = pgTable(
+  "email_send_log",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    serviceId: uuid("service_id")
+      .notNull()
+      .references(() => services.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    apiTokenId: uuid("api_token_id").references(() => apiTokens.id, { onDelete: "set null" }),
+    template: text("template").notNull(),
+    recipientHash: text("recipient_hash").notNull(),
+    status: text("status").notNull(),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("email_send_log_service_created_idx").on(table.serviceId, table.createdAt),
+    index("email_send_log_recipient_created_idx").on(table.recipientHash, table.createdAt),
+  ],
+);

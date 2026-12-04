@@ -264,6 +264,33 @@
   
   
     <li class="md-nav__item">
+      <a href="email-proxy.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Email Proxy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="admin-guide.html" class="md-nav__link">
         
   
@@ -472,10 +499,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
             
   
   
@@ -493,8 +520,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -720,7 +747,8 @@
 <li><code>DEFAULT_ADMIN_USERNAME</code> / <code>DEFAULT_ADMIN_PASSWORD</code> — optional override for initial bootstrap Admin (defaults to <code>admin</code> / <code>password</code>; replaced on first login)</li>
 <li><code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> — optional env fallback (can instead be configured and encrypted in PostgreSQL via <strong>Admin → Settings</strong>)</li>
 <li><code>ADMIN_EMAILS</code> — comma-separated admin email(s) bootstrapped on first Google sign-in</li>
-<li><code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_SECURE</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>, <code>SMTP_FROM</code>, <code>REQUIRE_EMAIL_VERIFICATION</code> — SMTP settings for signup email verification</li>
+<li><code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_SECURE</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>, <code>SMTP_FROM</code>, <code>REQUIRE_EMAIL_VERIFICATION</code> — SMTP settings for signup email verification and the Email Proxy</li>
+<li><code>EMAIL_PROXY_RECIPIENT_LIMIT</code> (default <code>5</code> per 15 min), <code>EMAIL_PROXY_SERVICE_LIMIT</code> (default <code>200</code> per hour) — Email Proxy rate limits</li>
 <li><em>(RS256 JWT signing keys are auto-generated and stored encrypted in PostgreSQL — no <code>JWT_*</code> env vars or init container needed unless you want to supply your own.)</em></li>
 <li><strong>Domain &amp; TLS</strong>: Attach your domain in Dokploy with HTTPS enabled.</li>
 </ol>

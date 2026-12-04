@@ -21,6 +21,7 @@ theme:
 nav:
   - Overview: index.md
   - Client API Contract: sentra-client.md
+  - Email Proxy: email-proxy.md
   - Admin Guide: admin-guide.md
   - Architecture: ARCHITECTURE.md
   - Deployment: DEPLOYMENT.md

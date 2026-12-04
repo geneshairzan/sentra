@@ -5,6 +5,7 @@
 It provides:
 
 - **Google SSO + Username/Password** authentication (with optional SMTP email verification on signup)
+- **Email Proxy** — Services send OTP and email verification emails through SENTRA SMTP using fixed SENTRA templates ([guide](email-proxy.md))
 - **Service Realms** — each registered game/app is an isolated **Service** (`service_id`)
 - **Scoped Player Subject** — every token emits `sub = "{auth_id}.{service_id}"` mapped back to one central **User**
 - **Per-Service RBAC** — define **Roles** and **Permissions** per Service and receive them in signed RS256 JWTs (`/.well-known/jwks.json`)

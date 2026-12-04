@@ -46,6 +46,7 @@
    - `DEFAULT_ADMIN_USERNAME` / `DEFAULT_ADMIN_PASSWORD` — optional override for initial bootstrap Admin (defaults to `admin` / `password`; replaced on first login)
    - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` — optional env fallback (can instead be configured and encrypted in PostgreSQL via **Admin → Settings**)
    - `ADMIN_EMAILS` — comma-separated admin email(s) bootstrapped on first Google sign-in
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `REQUIRE_EMAIL_VERIFICATION` — SMTP settings for signup email verification
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `REQUIRE_EMAIL_VERIFICATION` — SMTP settings for signup email verification and the Email Proxy
+   - `EMAIL_PROXY_RECIPIENT_LIMIT` (default `5` per 15 min), `EMAIL_PROXY_SERVICE_LIMIT` (default `200` per hour) — Email Proxy rate limits
    - *(RS256 JWT signing keys are auto-generated and stored encrypted in PostgreSQL — no `JWT_*` env vars or init container needed unless you want to supply your own.)*
 4. **Domain & TLS**: Attach your domain in Dokploy with HTTPS enabled.

@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { renderEmailVerificationEmail } from "./email-templates";
 
 export type SmtpStatus = {
   configured: boolean;
@@ -63,19 +64,14 @@ export async function sendVerificationEmail(args: {
   to: string;
   name: string;
   verifyUrl: string;
+  issuerUrl: string;
 }): Promise<boolean> {
-  return sendMail({
-    to: args.to,
-    subject: "Verify your SENTRA account",
-    text: `Hi ${args.name},\n\nVerify your SENTRA account by visiting:\n${args.verifyUrl}\n\nThis link expires in 24 hours.`,
-    html: `
-      <div style="font-family:sans-serif;line-height:1.5;color:#111">
-        <h2>Verify your SENTRA account</h2>
-        <p>Hi ${args.name},</p>
-        <p>Click the button below to verify your email address:</p>
-        <p><a href="${args.verifyUrl}" style="display:inline-block;padding:10px 18px;background:#4f46e5;color:#fff;text-decoration:none;border-radius:8px;font-weight:600">Verify Email</a></p>
-        <p style="font-size:12px;color:#555">Or copy this URL: ${args.verifyUrl}</p>
-      </div>
-    `,
+  const email = renderEmailVerificationEmail({
+    serviceName: "SENTRA",
+    recipientName: args.name,
+    verifyUrl: args.verifyUrl,
+    expiresInHours: 24,
+    issuerUrl: args.issuerUrl,
   });
+  return sendMail({ to: args.to, ...email });
 }

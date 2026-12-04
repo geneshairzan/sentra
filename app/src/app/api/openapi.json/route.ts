@@ -22,6 +22,7 @@ export function GET(request: NextRequest) {
       { name: "Admin — RBAC", description: "Manage Roles and Permissions per Service" },
       { name: "Admin — Users", description: "Manage Users, bans, and per-Service Roles" },
       { name: "Admin — Settings & Tokens", description: "Google SSO settings and Admin API tokens" },
+      { name: "Email Proxy", description: "Send SENTRA-templated OTP and email verification emails via SENTRA SMTP" },
     ],
     components: {
       securitySchemes: {
@@ -453,6 +454,67 @@ export function GET(request: NextRequest) {
           security: [{ AdminApiToken: [] }],
           parameters: [{ name: "tokenId", in: "path", required: true, schema: { type: "string", format: "uuid" } }],
           responses: { "200": { description: "Revoked" } },
+        },
+      },
+      "/api/email/send": {
+        post: {
+          tags: ["Email Proxy"],
+          summary: "Send an OTP or email verification email (SENTRA templates only)",
+          description:
+            "Requires `Bearer snt_...` (session cookies are rejected). The token owner must own `service_id` or be an Admin. " +
+            "Only the fields listed per template are accepted; unknown fields return 400. Subject, body and sender are fixed by SENTRA. " +
+            "`verify_url` must share an origin with one of the Service's registered http(s) Redirect URIs. " +
+            "Rate limits: per recipient (default 5 / 15 min) and per Service (default 200 / hour).",
+          security: [{ AdminApiToken: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  oneOf: [
+                    {
+                      type: "object",
+                      title: "otp",
+                      additionalProperties: false,
+                      required: ["template", "service_id", "to", "code"],
+                      properties: {
+                        template: { type: "string", enum: ["otp"] },
+                        service_id: { type: "string", example: "my-rpg" },
+                        to: { type: "string", format: "email", example: "player@example.com" },
+                        code: { type: "string", pattern: "^[0-9]{4,8}$", example: "482913" },
+                        expires_in_minutes: { type: "integer", minimum: 1, maximum: 60, default: 10 },
+                      },
+                    },
+                    {
+                      type: "object",
+                      title: "email_verification",
+                      additionalProperties: false,
+                      required: ["template", "service_id", "to", "verify_url"],
+                      properties: {
+                        template: { type: "string", enum: ["email_verification"] },
+                        service_id: { type: "string", example: "my-rpg" },
+                        to: { type: "string", format: "email", example: "player@example.com" },
+                        verify_url: { type: "string", format: "uri", example: "https://mygame.example/verify?token=abc" },
+                        recipient_name: { type: "string", maxLength: 60, example: "Alex" },
+                        expires_in_hours: { type: "integer", minimum: 1, maximum: 72, default: 24 },
+                      },
+                    },
+                  ],
+                  discriminator: { propertyName: "template" },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Sent — `{ sent: true, id, template }`" },
+            "400": { description: "Invalid or non-whitelisted payload, or verify_url not allowed" },
+            "401": { description: "Missing or invalid API token" },
+            "403": { description: "Banned token owner or disabled Service" },
+            "404": { description: "Service not found or not owned by the token owner" },
+            "429": { description: "Rate limit exceeded (see Retry-After)" },
+            "502": { description: "SMTP delivery failed" },
+            "503": { description: "SMTP not configured on this instance" },
+          },
         },
       },
     },

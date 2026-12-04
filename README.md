@@ -87,6 +87,7 @@ Full env vars, Dokploy Docker deployment, and walkthroughs live in the docs belo
 | :--- | :--- |
 | [**Overview**](./docs/index.md) | Core concepts and typical setup flow |
 | [**Client API Contract**](./docs/sentra-client.md) | OAuth 2.0 / PKCE (`S256`), `provider=google`, JWT claims, token rotation |
+| [**Email Proxy**](./docs/email-proxy.md) | Send OTP and email verification emails via SENTRA SMTP with fixed templates |
 | [**Admin Guide**](./docs/admin-guide.md) | Bootstrap admin, Google SSO setup, Service RBAC, `snt_...` API tokens |
 | [**Architecture**](./docs/ARCHITECTURE.md) | System boundaries, OIDC endpoints, token design |
 | [**Deployment**](./docs/DEPLOYMENT.md) | Local dev, environment variables, Docker & Dokploy setup |
