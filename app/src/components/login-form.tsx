@@ -93,7 +93,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
       return;
     }
 
-    router.push(data.redirectTo || "/");
+    router.push(data.redirectTo || "/admin");
     router.refresh();
   }
 

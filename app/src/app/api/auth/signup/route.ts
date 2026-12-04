@@ -25,7 +25,7 @@ const signupSchema = z.object({
 
 function sanitizeReturnTo(raw?: string): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
-    return "/";
+    return "/admin";
   }
   return raw;
 }

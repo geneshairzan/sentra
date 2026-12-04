@@ -144,7 +144,7 @@ export async function GET(request: NextRequest) {
   const returnTarget =
     parsed.returnTo.startsWith("/") && !parsed.returnTo.startsWith("//")
       ? parsed.returnTo
-      : "/";
+      : "/admin";
 
   const response = NextResponse.redirect(new URL(returnTarget, issuer));
   response.cookies.set(getSsoCookieOptions(session.expiresAt).name, session.rawToken, getSsoCookieOptions(session.expiresAt));

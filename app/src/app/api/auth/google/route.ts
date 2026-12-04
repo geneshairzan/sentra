@@ -6,8 +6,8 @@ import { getEffectiveGoogleConfig } from "@/lib/google-config";
 export const GOOGLE_OAUTH_COOKIE = "cga_google_oauth";
 
 function sanitizeReturnTo(raw: string | null): string {
-  if (!raw) return "/";
-  if (!raw.startsWith("/") || raw.startsWith("//")) return "/";
+  if (!raw) return "/admin";
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/admin";
   return raw;
 }
 

@@ -72,11 +72,241 @@ body {
   animation: sentra-glow-breathe 6.5s ease-in-out infinite;
 }
 
+/* ---------- Landing page motion ---------- */
+
+@property --sentra-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes sentra-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sentra-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes sentra-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+@keyframes sentra-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes sentra-gradient-pan {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes sentra-dash {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+@keyframes sentra-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sentra-border-spin {
+  to {
+    --sentra-angle: 360deg;
+  }
+}
+
+@keyframes sentra-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sentra-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sentra-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes sentra-packet {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+.animate-sentra-spin {
+  animation: sentra-spin 36s linear infinite;
+}
+
+.animate-sentra-spin-reverse {
+  animation: sentra-spin-reverse 36s linear infinite;
+}
+
+.animate-sentra-spin-slow {
+  animation: sentra-spin 60s linear infinite;
+}
+
+.animate-sentra-float {
+  animation: sentra-float 6s ease-in-out infinite;
+}
+
+.animate-sentra-marquee {
+  animation: sentra-marquee 38s linear infinite;
+}
+
+.animate-sentra-gradient {
+  background-size: 200% 200%;
+  animation: sentra-gradient-pan 8s ease-in-out infinite;
+}
+
+.animate-sentra-dash {
+  stroke-dasharray: 6 14;
+  animation: sentra-dash 1.6s linear infinite;
+}
+
+.animate-sentra-fade-up {
+  opacity: 0;
+  animation: sentra-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-sentra-modal-in {
+  animation: sentra-modal-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-sentra-backdrop-in {
+  animation: sentra-backdrop-in 0.25s ease-out;
+}
+
+.animate-sentra-blink {
+  animation: sentra-blink 1s step-end infinite;
+}
+
+.animate-sentra-packet {
+  animation: sentra-packet 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Rotating conic gradient border (wrap content in .sentra-glow-border > inner) */
+.sentra-glow-border {
+  position: relative;
+  border-radius: 1.25rem;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--sentra-angle),
+    rgba(99, 102, 241, 0.05),
+    rgba(99, 102, 241, 0.9),
+    rgba(6, 182, 212, 0.9),
+    rgba(99, 102, 241, 0.05) 40%
+  );
+  animation: sentra-border-spin 6s linear infinite;
+}
+
+/* Scroll reveal (toggled by <Reveal>) */
+.sentra-reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sentra-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Mouse-follow spotlight (CSS vars set by <Spotlight>) */
+.sentra-spotlight {
+  background: radial-gradient(
+    600px circle at var(--sentra-x, 50%) var(--sentra-y, 30%),
+    rgba(99, 102, 241, 0.16),
+    transparent 45%
+  );
+}
+
+.sentra-card-spotlight {
+  background: radial-gradient(
+    380px circle at var(--sentra-x, -100px) var(--sentra-y, -100px),
+    rgba(99, 102, 241, 0.14),
+    transparent 60%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-sentra-orb,
   .animate-sentra-orb-slow,
   .animate-sentra-ring,
-  .animate-sentra-breathe {
+  .animate-sentra-breathe,
+  .animate-sentra-spin,
+  .animate-sentra-spin-reverse,
+  .animate-sentra-spin-slow,
+  .animate-sentra-float,
+  .animate-sentra-marquee,
+  .animate-sentra-gradient,
+  .animate-sentra-dash,
+  .animate-sentra-modal-in,
+  .animate-sentra-backdrop-in,
+  .animate-sentra-blink,
+  .animate-sentra-packet,
+  .sentra-glow-border {
     animation: none;
+  }
+
+  .animate-sentra-fade-up {
+    animation: none;
+    opacity: 1;
+  }
+
+  .sentra-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
